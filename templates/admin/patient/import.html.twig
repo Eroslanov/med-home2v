@@ -1,0 +1,363 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Импорт пациентов{% endblock %}
+
+{% block body %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>
+            <i class="fas fa-file-import me-2"></i>Импорт пациентов из CSV
+        </h1>
+        <a href="{{ path('admin_patient_index') }}" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-2"></i>Назад к списку
+        </a>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-upload me-2"></i>Загрузка файла
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data" id="importForm">
+                        <div class="mb-4">
+                            <label for="csv_file" class="form-label">
+                                Выберите CSV файл для импорта
+                            </label>
+                            <input type="file" class="form-control" id="csv_file" name="csv_file" 
+                                   accept=".csv,text/csv" required>
+                            <div class="form-text">
+                                Поддерживаются файлы CSV с разделителем точка с запятой (;)
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="skip_duplicates" 
+                                       id="skip_duplicates" checked>
+                                <label class="form-check-label" for="skip_duplicates">
+                                    Пропускать дубликаты (по медицинскому номеру или телефону)
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="send_notifications" 
+                                       id="send_notifications">
+                                <label class="form-check-label" for="send_notifications">
+                                    Отправлять уведомления пациентам (если указан email)
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Действие при ошибках:</label>
+                            <select name="error_action" class="form-select">
+                                <option value="skip">Пропускать строки с ошибками</option>
+                                <option value="stop">Остановить импорт при первой ошибке</option>
+                            </select>
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <button type="button" class="btn btn-outline-secondary" 
+                                    onclick="window.location.href='{{ path('admin_patient_download_template') }}'">
+                                <i class="fas fa-download me-2"></i>Скачать шаблон
+                            </button>
+                            <button type="submit" class="btn btn-primary" id="submitBtn">
+                                <i class="fas fa-upload me-2"></i>Начать импорт
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Прогресс импорта -->
+            <div class="card mt-4 d-none" id="progressCard">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-spinner fa-spin me-2"></i>Импорт в процессе...
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="progress mb-3" style="height: 25px;">
+                        <div class="progress-bar progress-bar-striped progress-bar-animated" 
+                             role="progressbar" style="width: 0%" id="progressBar">
+                            0%
+                        </div>
+                    </div>
+                    <div id="progressDetails">
+                        <p class="mb-1">Обработано: <span id="processedCount">0</span> строк</p>
+                        <p class="mb-1">Успешно: <span id="successCount">0</span></p>
+                        <p class="mb-1">Ошибок: <span id="errorCount">0</span></p>
+                        <p class="mb-0">Времени прошло: <span id="timeElapsed">0</span> сек.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Результаты импорта -->
+            <div class="card mt-4 d-none" id="resultCard">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-check-circle me-2"></i>Импорт завершен
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div id="resultSummary"></div>
+                    
+                    <div class="mt-3" id="errorSection" style="display: none;">
+                        <h6>Детали ошибок:</h6>
+                        <div class="table-responsive">
+                            <table class="table table-sm table-bordered" id="errorTable">
+                                <thead>
+                                    <tr>
+                                        <th>Строка</th>
+                                        <th>Ошибка</th>
+                                        <th>Данные</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="errorTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="mt-3">
+                        <button type="button" class="btn btn-outline-primary" 
+                                onclick="window.location.href='{{ path('admin_patient_index') }}'">
+                            <i class="fas fa-list me-2"></i>Перейти к списку пациентов
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary" 
+                                onclick="window.location.reload()">
+                            <i class="fas fa-redo me-2"></i>Новый импорт
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <!-- Инструкция -->
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-info-circle me-2"></i>Инструкция
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <h6>Требования к файлу:</h6>
+                    <ul class="small">
+                        <li>Формат: CSV с разделителем точка с запятой (;)</li>
+                        <li>Кодировка: UTF-8</li>
+                        <li>Первая строка должна содержать заголовки</li>
+                        <li>Максимальный размер: 10 MB</li>
+                    </ul>
+
+                    <h6 class="mt-3">Обязательные поля:</h6>
+                    <ul class="small">
+                        <li><code>first_name</code> - Имя</li>
+                        <li><code>last_name</code> - Фамилия</li>
+                        <li><code>birth_date</code> - Дата рождения (YYYY-MM-DD)</li>
+                        <li><code>gender</code> - Пол (male/female/other)</li>
+                        <li><code>phone</code> - Телефон</li>
+                    </ul>
+
+                    <h6 class="mt-3">Опциональные поля:</h6>
+                    <ul class="small">
+                        <li><code>email</code> - Email</li>
+                        <li><code>medical_number</code> - Медицинский номер</li>
+                        <li><code>address</code> - Адрес</li>
+                        <li><code>allergies</code> - Аллергии</li>
+                        <li><code>chronic_diseases</code> - Хронические заболевания</li>
+                        <li><code>notes</code> - Примечания</li>
+                    </ul>
+
+                    <div class="alert alert-warning mt-3">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        <strong>Важно:</strong> Если медицинский номер не указан, он будет сгенерирован автоматически.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Пример данных -->
+            <div class="card mt-3">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-table me-2"></i>Пример данных
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-sm table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>first_name</th>
+                                    <th>last_name</th>
+                                    <th>birth_date</th>
+                                    <th>gender</th>
+                                    <th>phone</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Иван</td>
+                                    <td>Иванов</td>
+                                    <td>1990-05-15</td>
+                                    <td>male</td>
+                                    <td>+79991234567</td>
+                                </tr>
+                                <tr>
+                                    <td>Мария</td>
+                                    <td>Петрова</td>
+                                    <td>1985-11-23</td>
+                                    <td>female</td>
+                                    <td>+79992345678</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const importForm = document.getElementById('importForm');
+    const progressCard = document.getElementById('progressCard');
+    const resultCard = document.getElementById('resultCard');
+    const progressBar = document.getElementById('progressBar');
+    const submitBtn = document.getElementById('submitBtn');
+    
+    if (importForm) {
+        importForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const fileInput = document.getElementById('csv_file');
+            if (!fileInput.files.length) {
+                alert('Пожалуйста, выберите файл для импорта');
+                return;
+            }
+            
+            // Показываем прогресс
+            progressCard.classList.remove('d-none');
+            submitBtn.disabled = true;
+            
+            // Создаем FormData
+            const formData = new FormData(importForm);
+            
+            // Отправляем запрос на импорт
+            fetch('{{ path('admin_patient_import_process') }}', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'processing') {
+                    // Запускаем отслеживание прогресса
+                    trackProgress(data.job_id);
+                } else {
+                    showResult(data);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Ошибка при отправке файла');
+                progressCard.classList.add('d-none');
+                submitBtn.disabled = false;
+            });
+        });
+    }
+    
+    function trackProgress(jobId) {
+        const startTime = Date.now();
+        
+        const interval = setInterval(() => {
+            fetch(`/admin/patient/import/progress/${jobId}`)
+                .then(response => response.json())
+                .then(data => {
+                    // Обновляем прогресс бар
+                    const progress = data.progress || 0;
+                    progressBar.style.width = `${progress}%`;
+                    progressBar.textContent = `${progress}%`;
+                    
+                    // Обновляем счетчики
+                    document.getElementById('processedCount').textContent = data.processed || 0;
+                    document.getElementById('successCount').textContent = data.success || 0;
+                    document.getElementById('errorCount').textContent = data.errors || 0;
+                    
+                    // Время
+                    const elapsed = Math.floor((Date.now() - startTime) / 1000);
+                    document.getElementById('timeElapsed').textContent = elapsed;
+                    
+                    // Проверяем завершение
+                    if (data.status === 'completed' || data.status === 'failed') {
+                        clearInterval(interval);
+                        progressCard.classList.add('d-none');
+                        showResult(data);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error tracking progress:', error);
+                    clearInterval(interval);
+                    progressCard.classList.add('d-none');
+                    submitBtn.disabled = false;
+                });
+        }, 1000);
+    }
+    
+    function showResult(data) {
+        resultCard.classList.remove('d-none');
+        submitBtn.disabled = false;
+        
+        // Обновляем сводку
+        const summary = document.getElementById('resultSummary');
+        if (data.success > 0) {
+            summary.innerHTML = `
+                <div class="alert alert-success">
+                    <i class="fas fa-check-circle me-2"></i>
+                    <strong>Импорт успешно завершен!</strong><br>
+                    Успешно импортировано: ${data.success} пациентов<br>
+                    С ошибками: ${data.errors || 0} строк<br>
+                    Всего обработано: ${data.total || 0} строк
+                </div>
+            `;
+        } else {
+            summary.innerHTML = `
+                <div class="alert alert-danger">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    <strong>Импорт завершен с ошибками</strong><br>
+                    Не удалось импортировать ни одного пациента<br>
+                    Ошибок: ${data.errors || 0}<br>
+                    Всего строк: ${data.total || 0}
+                </div>
+            `;
+        }
+        
+        // Показываем ошибки, если есть
+        if (data.errors > 0 && data.error_details) {
+            const errorSection = document.getElementById('errorSection');
+            const errorTableBody = document.getElementById('errorTableBody');
+            
+            errorSection.style.display = 'block';
+            errorTableBody.innerHTML = '';
+            
+            data.error_details.forEach(error => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${error.row}</td>
+                    <td>${error.message}</td>
+                    <td><small>${JSON.stringify(error.data)}</small></td>
+                `;
+                errorTableBody.appendChild(row);
+            });
+        }
+    }
+});
+</script>
+{% endblock %}

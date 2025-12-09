@@ -1,0 +1,11 @@
+doctrine_migrations:
+    migrations_paths:
+        'DoctrineMigrations': '%kernel.project_dir%/migrations'
+    
+    enable_profiler: '%kernel.debug%'
+    
+    organize_migrations: 'BY_YEAR_AND_MONTH'
+    
+    all_or_nothing: true
+    
+    check_database_platform: true

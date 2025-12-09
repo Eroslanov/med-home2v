@@ -1,0 +1,232 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Создание нового приёма{% endblock %}
+
+{% block body %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>
+            <i class="fas fa-calendar-plus me-2"></i>Создание нового приёма
+        </h1>
+        <a href="{{ path('admin_appointment_index') }}" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-2"></i>Назад к списку
+        </a>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Основная информация</h5>
+                </div>
+                <div class="card-body">
+                    {{ form_start(form, {'attr': {'class': 'needs-validation', 'novalidate': 'novalidate'}}) }}
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            {{ form_label(form.patient, 'Пациент', {'label_attr': {'class': 'form-label fw-bold'}}) }}
+                            {{ form_widget(form.patient, {'attr': {'class': 'form-select', 'data-search': 'true'}}) }}
+                            <div class="form-text">Выберите пациента из списка</div>
+                        </div>
+                        <div class="col-md-6">
+                            {{ form_label(form.doctor, 'Врач', {'label_attr': {'class': 'form-label fw-bold'}}) }}
+                            {{ form_widget(form.doctor, {'attr': {'class': 'form-select', 'data-search': 'true'}}) }}
+                            <div class="form-text">Выберите врача</div>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            {{ form_label(form.datetime, 'Дата и время', {'label_attr': {'class': 'form-label fw-bold'}}) }}
+                            {{ form_widget(form.datetime, {'attr': {'class': 'form-control datetimepicker'}}) }}
+                            <div class="form-text">Формат: ДД.ММ.ГГГГ ЧЧ:ММ</div>
+                        </div>
+                        <div class="col-md-6">
+                            {{ form_label(form.status, 'Статус', {'label_attr': {'class': 'form-label fw-bold'}}) }}
+                            {{ form_widget(form.status, {'attr': {'class': 'form-select'}}) }}
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form_label(form.reason, 'Причина визита', {'label_attr': {'class': 'form-label fw-bold'}}) }}
+                        {{ form_widget(form.reason, {'attr': {'class': 'form-control', 'rows': 3, 'placeholder': 'Опишите причину обращения пациента'}}) }}
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form_label(form.notes, 'Примечания', {'label_attr': {'class': 'form-label fw-bold'}}) }}
+                        {{ form_widget(form.notes, {'attr': {'class': 'form-control', 'rows': 4, 'placeholder': 'Дополнительная информация о приёме'}}) }}
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fas fa-save me-2"></i>Создать приём
+                        </button>
+                        <a href="{{ path('admin_appointment_index') }}" class="btn btn-secondary btn-lg">
+                            <i class="fas fa-times me-2"></i>Отмена
+                        </a>
+                    </div>
+
+                    {{ form_end(form) }}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <!-- Информация о доступности врача -->
+            <div class="card mb-3">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-calendar-check me-2"></i>Проверка доступности
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div id="availability-check">
+                        <p class="text-muted">Выберите врача и дату для проверки доступных слотов</p>
+                        <div class="mb-3">
+                            <label class="form-label">Выберите дату</label>
+                            <input type="date" id="check-date" class="form-control" 
+                                   value="{{ 'now'|date('Y-m-d') }}" 
+                                   min="{{ 'now'|date('Y-m-d') }}">
+                        </div>
+                        <button type="button" id="check-availability" class="btn btn-outline-info w-100">
+                            <i class="fas fa-search me-2"></i>Проверить доступность
+                        </button>
+                    </div>
+                    <div id="availability-result" class="mt-3 d-none">
+                        <h6>Доступные слоты:</h6>
+                        <div id="available-slots" class="list-group list-group-flush"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Быстрые ссылки -->
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">
+                        <i class="fas fa-bolt me-2"></i>Быстрые действия
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="list-group list-group-flush">
+                        <a href="{{ path('admin_patient_new') }}" class="list-group-item list-group-item-action">
+                            <i class="fas fa-user-plus me-2 text-primary"></i>Добавить нового пациента
+                        </a>
+                        <a href="{{ path('admin_doctor_index') }}" class="list-group-item list-group-item-action">
+                            <i class="fas fa-user-md me-2 text-success"></i>Посмотреть всех врачей
+                        </a>
+                        <a href="{{ path('admin_appointment_index') }}" class="list-group-item list-group-item-action">
+                            <i class="fas fa-calendar-alt me-2 text-info"></i>Все приёмы
+                        </a>
+                        <a href="{{ path('admin_dashboard') }}" class="list-group-item list-group-item-action">
+                            <i class="fas fa-tachometer-alt me-2 text-warning"></i>Дашборд
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+<script src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.9/dist/flatpickr.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.9/dist/l10n/ru.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr@4.6.9/dist/flatpickr.min.css">
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Инициализация datetimepicker
+    flatpickr('.datetimepicker', {
+        enableTime: true,
+        dateFormat: "Y-m-d H:i",
+        time_24hr: true,
+        locale: "ru",
+        minDate: "today",
+        defaultDate: "{{ 'now'|date('Y-m-d H:i') }}"
+    });
+
+    // Проверка доступности врача
+    const checkBtn = document.getElementById('check-availability');
+    const doctorSelect = document.getElementById('{{ form.doctor.vars.id }}');
+    const dateInput = document.getElementById('check-date');
+    const resultDiv = document.getElementById('availability-result');
+    const slotsDiv = document.getElementById('available-slots');
+
+    checkBtn.addEventListener('click', function() {
+        const doctorId = doctorSelect.value;
+        const date = dateInput.value;
+
+        if (!doctorId || !date) {
+            alert('Пожалуйста, выберите врача и дату');
+            return;
+        }
+
+        // Показать загрузку
+        checkBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Загрузка...';
+        checkBtn.disabled = true;
+
+        // Запрос к API для проверки доступности
+        fetch(`/api/appointments/doctor/${doctorId}/available-slots?date=${date}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    slotsDiv.innerHTML = '';
+                    
+                    if (data.slots.length > 0) {
+                        data.slots.forEach(slot => {
+                            const slotElement = document.createElement('a');
+                            slotElement.href = '#';
+                            slotElement.className = 'list-group-item list-group-item-action';
+                            slotElement.innerHTML = `
+                                <div class="d-flex w-100 justify-content-between">
+                                    <span>${slot.time}</span>
+                                    <span class="badge bg-success">Доступно</span>
+                                </div>
+                            `;
+                            slotElement.addEventListener('click', function(e) {
+                                e.preventDefault();
+                                // Установить выбранное время в поле datetime
+                                const dateTimeInput = document.getElementById('{{ form.datetime.vars.id }}');
+                                const [year, month, day] = date.split('-');
+                                dateTimeInput.value = `${year}-${month}-${day} ${slot.time}`;
+                            });
+                            slotsDiv.appendChild(slotElement);
+                        });
+                        resultDiv.classList.remove('d-none');
+                    } else {
+                        slotsDiv.innerHTML = `
+                            <div class="alert alert-warning mb-0">
+                                <i class="fas fa-exclamation-triangle me-2"></i>
+                                Нет доступных слотов на выбранную дату
+                            </div>
+                        `;
+                        resultDiv.classList.remove('d-none');
+                    }
+                } else {
+                    alert(data.error || 'Ошибка при проверке доступности');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Ошибка при проверке доступности');
+            })
+            .finally(() => {
+                checkBtn.innerHTML = '<i class="fas fa-search me-2"></i>Проверить доступность';
+                checkBtn.disabled = false;
+            });
+    });
+
+    // Валидация формы
+    const forms = document.querySelectorAll('.needs-validation');
+    Array.from(forms).forEach(form => {
+        form.addEventListener('submit', event => {
+            if (!form.checkValidity()) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            form.classList.add('was-validated');
+        }, false);
+    });
+});
+</script>
+{% endblock %}

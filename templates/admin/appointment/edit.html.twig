@@ -1,0 +1,229 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Редактирование приёма #{{ appointment.id }}{% endblock %}
+
+{% block body %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>
+            <i class="fas fa-edit me-2"></i>Редактирование приёма #{{ appointment.id }}
+        </h1>
+        <div>
+            <a href="{{ path('admin_appointment_show', {'id': appointment.id}) }}" class="btn btn-outline-info me-2">
+                <i class="fas fa-eye me-2"></i>Просмотр
+            </a>
+            <a href="{{ path('admin_appointment_index') }}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-2"></i>Назад к списку
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-warning">
+                    <h5 class="mb-0">Редактирование информации о приёме</h5>
+                </div>
+                <div class="card-body">
+                    {{ form_start(form, {'attr': {'class': 'needs-validation', 'novalidate': 'novalidate'}}) }}
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            {{ form_label(form.patient, 'Пациент', {'label_attr': {'class': 'form-label fw-bold'}}) }}
+                            {{ form_widget(form.patient, {'attr': {'class': 'form-select'}}) }}
+                            <div class="form-text">Текущий: {{ appointment.patient.fullName }}</div>
+                        </div>
+                        <div class="col-md-6">
+                            {{ form_label(form.doctor, 'Врач', {'label_attr': {'class': 'form-label fw-bold'}}) }}
+                            {{ form_widget(form.doctor, {'attr': {'class': 'form-select'}}) }}
+                            <div class="form-text">Текущий: {{ appointment.doctor.fullName }}</div>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            {{ form_label(form.datetime, 'Дата и время', {'label_attr': {'class': 'form-label fw-bold'}}) }}
+                            {{ form_widget(form.datetime, {'attr': {'class': 'form-control datetimepicker'}}) }}
+                            <div class="form-text">Текущее: {{ appointment.datetime|date('d.m.Y H:i') }}</div>
+                        </div>
+                        <div class="col-md-6">
+                            {{ form_label(form.status, 'Статус', {'label_attr': {'class': 'form-label fw-bold'}}) }}
+                            {{ form_widget(form.status, {'attr': {'class': 'form-select'}}) }}
+                            <div class="form-text">Текущий: {{ appointment.status|trans }}</div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form_label(form.reason, 'Причина визита', {'label_attr': {'class': 'form-label fw-bold'}}) }}
+                        {{ form_widget(form.reason, {'attr': {'class': 'form-control', 'rows': 3}}) }}
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form_label(form.notes, 'Примечания', {'label_attr': {'class': 'form-label fw-bold'}}) }}
+                        {{ form_widget(form.notes, {'attr': {'class': 'form-control', 'rows': 4}}) }}
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fas fa-save me-2"></i>Сохранить изменения
+                        </button>
+                        <a href="{{ path('admin_appointment_show', {'id': appointment.id}) }}" class="btn btn-secondary btn-lg">
+                            <i class="fas fa-times me-2"></i>Отмена
+                        </a>
+                    </div>
+
+                    {{ form_end(form) }}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <!-- Информация о приёме -->
+            <div class="card mb-3">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-info-circle me-2"></i>Информация о приёме
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-sm">
+                        <tr>
+                            <th>ID:</th>
+                            <td>#{{ appointment.id }}</td>
+                        </tr>
+                        <tr>
+                            <th>Создан:</th>
+                            <td>{{ appointment.createdAt|date('d.m.Y H:i') }}</td>
+                        </tr>
+                        <tr>
+                            <th>Пациент:</th>
+                            <td>
+                                <a href="{{ path('admin_patient_show', {'id': appointment.patient.id}) }}">
+                                    {{ appointment.patient.fullName }}
+                                </a>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>Врач:</th>
+                            <td>
+                                <a href="{{ path('admin_doctor_show', {'id': appointment.doctor.id}) }}">
+                                    {{ appointment.doctor.fullName }}
+                                </a>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>Статус:</th>
+                            <td>
+                                {% set status_badge = {
+                                    'scheduled': 'info',
+                                    'completed': 'success',
+                                    'cancelled': 'danger',
+                                    'no_show': 'warning'
+                                } %}
+                                <span class="badge bg-{{ status_badge[appointment.status] }}">
+                                    {{ appointment.status|trans }}
+                                </span>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Действия -->
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">
+                        <i class="fas fa-cogs me-2"></i>Действия
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        {% if appointment.status == 'scheduled' %}
+                            <a href="{{ path('admin_appointment_mark_completed', {'id': appointment.id}) }}" 
+                               class="btn btn-success" 
+                               onclick="return confirm('Отметить приём как завершённый?')">
+                                <i class="fas fa-check me-2"></i>Завершить приём
+                            </a>
+                            
+                            <button type="button" class="btn btn-danger" data-bs-toggle="modal" 
+                                    data-bs-target="#cancelModal">
+                                <i class="fas fa-times me-2"></i>Отменить приём
+                            </button>
+                        {% endif %}
+
+                        {% if appointment.status == 'completed' %}
+                            <a href="{{ path('admin_medical_record_new') }}?appointment={{ appointment.id }}" 
+                               class="btn btn-primary">
+                                <i class="fas fa-file-medical me-2"></i>Создать мед. запись
+                            </a>
+                        {% endif %}
+
+                        <form method="post" action="{{ path('admin_appointment_delete', {'id': appointment.id}) }}" 
+                              class="d-inline" onsubmit="return confirm('Удалить приём?');">
+                            <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ appointment.id) }}">
+                            <button type="submit" class="btn btn-outline-danger w-100">
+                                <i class="fas fa-trash me-2"></i>Удалить приём
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно отмены приёма -->
+<div class="modal fade" id="cancelModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Отмена приёма</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="post" action="{{ path('admin_appointment_cancel', {'id': appointment.id}) }}">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="cancel-reason" class="form-label">Причина отмены</label>
+                        <textarea class="form-control" id="cancel-reason" name="reason" rows="3" 
+                                  placeholder="Укажите причину отмены приёма..." required></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                    <button type="submit" class="btn btn-danger">Подтвердить отмену</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+<script src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.9/dist/flatpickr.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.9/dist/l10n/ru.js"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Инициализация datetimepicker
+    flatpickr('.datetimepicker', {
+        enableTime: true,
+        dateFormat: "Y-m-d H:i",
+        time_24hr: true,
+        locale: "ru",
+        defaultDate: "{{ appointment.datetime|date('Y-m-d H:i') }}"
+    });
+
+    // Валидация формы
+    const forms = document.querySelectorAll('.needs-validation');
+    Array.from(forms).forEach(form => {
+        form.addEventListener('submit', event => {
+            if (!form.checkValidity()) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            form.classList.add('was-validated');
+        }, false);
+    });
+});
+</script>
+{% endblock %}

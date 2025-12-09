@@ -1,0 +1,191 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Добавление нового врача{% endblock %}
+
+{% block body %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>
+            <i class="fas fa-user-md me-2"></i>Добавление нового врача
+        </h1>
+        <a href="{{ path('admin_doctor_index') }}" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-2"></i>Назад к списку
+        </a>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Основная информация</h5>
+                </div>
+                <div class="card-body">
+                    {{ form_start(form, {'attr': {'class': 'needs-validation', 'novalidate': 'novalidate'}}) }}
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            {{ form_label(form.firstName, 'Имя', {'label_attr': {'class': 'form-label fw-bold'}}) }}
+                            {{ form_widget(form.firstName, {'attr': {'class': 'form-control', 'placeholder': 'Иван'}}) }}
+                            <div class="invalid-feedback">Пожалуйста, введите имя врача.</div>
+                        </div>
+                        <div class="col-md-6">
+                            {{ form_label(form.lastName, 'Фамилия', {'label_attr': {'class': 'form-label fw-bold'}}) }}
+                            {{ form_widget(form.lastName, {'attr': {'class': 'form-control', 'placeholder': 'Иванов'}}) }}
+                            <div class="invalid-feedback">Пожалуйста, введите фамилию врача.</div>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            {{ form_label(form.specialization, 'Специализация', {'label_attr': {'class': 'form-label fw-bold'}}) }}
+                            {{ form_widget(form.specialization, {'attr': {'class': 'form-control', 'placeholder': 'Терапевт, Хирург и т.д.'}}) }}
+                            <div class="invalid-feedback">Пожалуйста, укажите специализацию.</div>
+                        </div>
+                        <div class="col-md-6">
+                            {{ form_label(form.licenseNumber, 'Номер лицензии', {'label_attr': {'class': 'form-label fw-bold'}}) }}
+                            {{ form_widget(form.licenseNumber, {'attr': {'class': 'form-control', 'placeholder': 'МЕД-123456'}}) }}
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            {{ form_label(form.phone, 'Телефон', {'label_attr': {'class': 'form-label fw-bold'}}) }}
+                            {{ form_widget(form.phone, {'attr': {'class': 'form-control', 'placeholder': '+7 (999) 123-45-67'}}) }}
+                        </div>
+                        <div class="col-md-6">
+                            {{ form_label(form.email, 'Email', {'label_attr': {'class': 'form-label fw-bold'}}) }}
+                            {{ form_widget(form.email, {'attr': {'class': 'form-control', 'placeholder': 'doctor@clinic.ru'}}) }}
+                            <div class="invalid-feedback">Пожалуйста, введите корректный email.</div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form_label(form.bio, 'Биография/Образование', {'label_attr': {'class': 'form-label fw-bold'}}) }}
+                        {{ form_widget(form.bio, {'attr': {'class': 'form-control', 'rows': 4, 'placeholder': 'Образование, опыт работы, достижения...'}}) }}
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="form-check">
+                            {{ form_widget(form.isActive, {'attr': {'class': 'form-check-input'}}) }}
+                            {{ form_label(form.isActive, 'Активен (доступен для записи)', {'label_attr': {'class': 'form-check-label'}}) }}
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fas fa-save me-2"></i>Сохранить врача
+                        </button>
+                        <a href="{{ path('admin_doctor_index') }}" class="btn btn-secondary btn-lg">
+                            <i class="fas fa-times me-2"></i>Отмена
+                        </a>
+                    </div>
+
+                    {{ form_end(form) }}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <!-- Настройка расписания -->
+            <div class="card mb-3">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-calendar-alt me-2"></i>Настройка расписания
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted">Расписание врача можно настроить после создания профиля.</p>
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        По умолчанию установлено стандартное расписание:
+                        <ul class="mb-0 mt-2">
+                            <li>Пн-Пт: 9:00 - 17:00</li>
+                            <li>Сб-Вс: выходные</li>
+                            <li>Обед: 13:00 - 14:00</li>
+                        </ul>
+                    </div>
+                    <a href="#" class="btn btn-outline-info w-100 disabled">
+                        <i class="fas fa-calendar-edit me-2"></i>Настроить расписание
+                    </a>
+                </div>
+            </div>
+
+            <!-- Быстрые подсказки -->
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">
+                        <i class="fas fa-lightbulb me-2"></i>Подсказки
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-light">
+                        <h6><i class="fas fa-check-circle text-success me-2"></i>Обязательные поля:</h6>
+                        <ul class="mb-0">
+                            <li>Имя и фамилия</li>
+                            <li>Специализация</li>
+                            <li>Email</li>
+                        </ul>
+                    </div>
+                    <div class="alert alert-light">
+                        <h6><i class="fas fa-info-circle text-info me-2"></i>Рекомендации:</h6>
+                        <ul class="mb-0">
+                            <li>Укажите лицензию для подтверждения квалификации</li>
+                            <li>Заполните биографию для страницы врача</li>
+                            <li>Укажите телефон для экстренной связи</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% block javascripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Валидация формы
+    const forms = document.querySelectorAll('.needs-validation');
+    Array.from(forms).forEach(form => {
+        form.addEventListener('submit', event => {
+            if (!form.checkValidity()) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            form.classList.add('was-validated');
+        }, false);
+    });
+
+    // Маска для телефона
+    const phoneInput = document.getElementById('{{ form.phone.vars.id }}');
+    if (phoneInput) {
+        phoneInput.addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            if (value.length > 0) {
+                if (!value.startsWith('7') && !value.startsWith('8')) {
+                    value = '7' + value;
+                }
+                if (value.startsWith('8')) {
+                    value = '7' + value.substring(1);
+                }
+                
+                let formatted = '+7 (';
+                if (value.length > 1) {
+                    formatted += value.substring(1, 4);
+                }
+                if (value.length >= 5) {
+                    formatted += ') ' + value.substring(4, 7);
+                }
+                if (value.length >= 8) {
+                    formatted += '-' + value.substring(7, 9);
+                }
+                if (value.length >= 10) {
+                    formatted += '-' + value.substring(9, 11);
+                }
+                
+                e.target.value = formatted;
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,348 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Медицинская запись #{{ medical_record.id }}{% endblock %}
+
+{% block body %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>
+            <i class="fas fa-file-medical me-2"></i>Медицинская запись #{{ medical_record.id }}
+        </h1>
+        <div>
+            {% if is_granted('edit', medical_record) %}
+                <a href="{{ path('admin_medical_record_edit', {'id': medical_record.id}) }}" class="btn btn-warning me-2">
+                    <i class="fas fa-edit me-2"></i>Редактировать
+                </a>
+            {% endif %}
+            <a href="{{ path('admin_medical_record_index') }}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-2"></i>Назад к списку
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Основная информация -->
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">{{ medical_record.title }}</h5>
+                        <div>
+                            {% set type_badge = {
+                                'diagnosis': 'danger',
+                                'procedure': 'info',
+                                'note': 'secondary',
+                                'lab_result': 'warning',
+                                'prescription': 'success'
+                            } %}
+                            <span class="badge bg-{{ type_badge[medical_record.recordType] }}">
+                                {{ medical_record.recordType|trans }}
+                            </span>
+                            {% if medical_record.isConfidential %}
+                                <span class="badge bg-warning">
+                                    <i class="fas fa-lock me-1"></i>Конфиденциально
+                                </span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <!-- Мета-информация -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h6 class="border-bottom pb-2">
+                                <i class="fas fa-user-injured me-2"></i>Информация о пациенте
+                            </h6>
+                            <table class="table table-borderless table-sm">
+                                <tr>
+                                    <th width="40%">Пациент:</th>
+                                    <td>
+                                        <a href="{{ path('admin_patient_show', {'id': medical_record.patient.id}) }}" 
+                                           class="text-decoration-none">
+                                            <strong>{{ medical_record.patient.fullName }}</strong>
+                                        </a>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th>Возраст:</th>
+                                    <td>{{ medical_record.patient.age }} лет</td>
+                                </tr>
+                                <tr>
+                                    <th>Мед. номер:</th>
+                                    <td><code>{{ medical_record.patient.medicalNumber }}</code></td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="border-bottom pb-2">
+                                <i class="fas fa-user-md me-2"></i>Информация о враче
+                            </h6>
+                            <table class="table table-borderless table-sm">
+                                <tr>
+                                    <th width="40%">Врач:</th>
+                                    <td>
+                                        <a href="{{ path('admin_doctor_show', {'id': medical_record.doctor.id}) }}" 
+                                           class="text-decoration-none">
+                                            <strong>{{ medical_record.doctor.fullName }}</strong>
+                                        </a>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th>Специализация:</th>
+                                    <td>{{ medical_record.doctor.specialization }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Создана:</th>
+                                    <td>{{ medical_record.createdAt|date('d.m.Y H:i') }}</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Содержание записи -->
+                    <div class="mb-4">
+                        <h6 class="border-bottom pb-2">
+                            <i class="fas fa-file-alt me-2"></i>Описание
+                        </h6>
+                        <div class="p-3 bg-light rounded">
+                            {{ medical_record.description|nl2br }}
+                        </div>
+                    </div>
+
+                    <!-- Диагноз -->
+                    {% if medical_record.diagnosis %}
+                        <div class="mb-4">
+                            <h6 class="border-bottom pb-2">
+                                <i class="fas fa-stethoscope me-2"></i>Диагноз
+                            </h6>
+                            <div class="p-3 bg-light rounded">
+                                {{ medical_record.diagnosis|nl2br }}
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    <!-- Лечение -->
+                    {% if medical_record.treatment %}
+                        <div class="mb-4">
+                            <h6 class="border-bottom pb-2">
+                                <i class="fas fa-pills me-2"></i>Лечение и рекомендации
+                            </h6>
+                            <div class="p-3 bg-light rounded">
+                                {{ medical_record.treatment|nl2br }}
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    <!-- Примечания -->
+                    {% if medical_record.notes %}
+                        <div class="mb-4">
+                            <h6 class="border-bottom pb-2">
+                                <i class="fas fa-sticky-note me-2"></i>Примечания
+                            </h6>
+                            <div class="p-3 bg-light rounded">
+                                {{ medical_record.notes|nl2br }}
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    <!-- Дополнительные данные -->
+                    {% if medical_record.data|length > 0 %}
+                        <div class="mb-4">
+                            <h6 class="border-bottom pb-2">
+                                <i class="fas fa-database me-2"></i>Дополнительные данные
+                            </h6>
+                            <div class="table-responsive">
+                                <table class="table table-sm table-bordered">
+                                    <thead>
+                                        <tr>
+                                            <th>Параметр</th>
+                                            <th>Значение</th>
+                                            <th>Единица измерения</th>
+                                            <th>Референсные значения</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for item in medical_record.data %}
+                                            <tr>
+                                                <td>{{ item.parameter }}</td>
+                                                <td>
+                                                    {% if item.is_abnormal %}
+                                                        <span class="text-danger fw-bold">{{ item.value }}</span>
+                                                    {% else %}
+                                                        {{ item.value }}
+                                                    {% endif %}
+                                                </td>
+                                                <td>{{ item.unit }}</td>
+                                                <td>{{ item.reference_range }}</td>
+                                            </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Боковая панель -->
+        <div class="col-md-4">
+            <!-- Действия -->
+            <div class="card mb-3">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">
+                        <i class="fas fa-cogs me-2"></i>Действия
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        {% if is_granted('edit', medical_record) %}
+                            <a href="{{ path('admin_medical_record_edit', {'id': medical_record.id}) }}" 
+                               class="btn btn-outline-primary">
+                                <i class="fas fa-edit me-2"></i>Редактировать запись
+                            </a>
+                        {% endif %}
+                        
+                        <a href="{{ path('admin_patient_show', {'id': medical_record.patient.id}) }}#records" 
+                           class="btn btn-outline-info">
+                            <i class="fas fa-folder-open me-2"></i>Все записи пациента
+                        </a>
+                        
+                        <a href="{{ path('admin_appointment_new') }}?patient={{ medical_record.patient.id }}&doctor={{ medical_record.doctor.id }}" 
+                           class="btn btn-outline-success">
+                            <i class="fas fa-calendar-plus me-2"></i>Новый приём
+                        </a>
+                        
+                        <a href="{{ path('admin_prescription_new') }}?record={{ medical_record.id }}" 
+                           class="btn btn-outline-warning">
+                            <i class="fas fa-prescription me-2"></i>Создать назначение
+                        </a>
+                        
+                        <button type="button" class="btn btn-outline-secondary" onclick="window.print()">
+                            <i class="fas fa-print me-2"></i>Распечатать
+                        </button>
+                        
+                        {% if is_granted('ROLE_ADMIN') or is_granted('edit', medical_record) %}
+                            <form method="post" action="{{ path('admin_medical_record_delete', {'id': medical_record.id}) }}" 
+                                  class="d-inline" onsubmit="return confirm('Удалить медицинскую запись? Это действие нельзя отменить.');">
+                                <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ medical_record.id) }}">
+                                <button type="submit" class="btn btn-outline-danger w-100">
+                                    <i class="fas fa-trash me-2"></i>Удалить запись
+                                </button>
+                            </form>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- История записей пациента -->
+            <div class="card mb-3">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-history me-2"></i>История записей пациента
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% set patientRecords = medical_record.patient.medicalRecords|filter(r => r.id != medical_record.id)|sort((a, b) => b.createdAt <=> a.createdAt) %}
+                    {% if patientRecords|length > 0 %}
+                        <div class="list-group list-group-flush">
+                            {% for record in patientRecords|slice(0, 5) %}
+                                <a href="{{ path('admin_medical_record_show', {'id': record.id}) }}" 
+                                   class="list-group-item list-group-item-action">
+                                    <div class="d-flex w-100 justify-content-between">
+                                        <small>{{ record.createdAt|date('d.m.Y') }}</small>
+                                        <span class="badge bg-{{ type_badge[record.recordType] }}">
+                                            {{ record.recordType|trans }}
+                                        </span>
+                                    </div>
+                                    <small class="text-muted">{{ record.title|slice(0, 40) }}{% if record.title|length > 40 %}...{% endif %}</small>
+                                    <br>
+                                    <small class="text-muted">{{ record.doctor.fullName }}</small>
+                                </a>
+                            {% endfor %}
+                        </div>
+                        <div class="text-center mt-2">
+                            <a href="{{ path('admin_patient_show', {'id': medical_record.patient.id}) }}#records" 
+                               class="btn btn-sm btn-outline-info">
+                                Вся история
+                            </a>
+                        </div>
+                    {% else %}
+                        <p class="text-muted mb-0">Нет других записей</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Журнал изменений -->
+            <div class="card">
+                <div class="card-header bg-warning">
+                    <h5 class="mb-0">
+                        <i class="fas fa-history me-2"></i>Журнал изменений
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% set auditLogs = audit_service.getEntityChangeHistory('App\\Entity\\MedicalRecord', medical_record.id) %}
+                    {% if auditLogs|length > 0 %}
+                        <div class="list-group list-group-flush">
+                            {% for log in auditLogs|slice(0, 5) %}
+                                <div class="list-group-item">
+                                    <div class="d-flex w-100 justify-content-between">
+                                        <small class="text-muted">{{ log.createdAt|date('d.m.Y H:i') }}</small>
+                                        <span class="badge bg-{{ log.action == 'create' ? 'success' : 'warning' }}">
+                                            {{ log.action|trans }}
+                                        </span>
+                                    </div>
+                                    <small>{{ log.description }}</small>
+                                    {% if log.changes|length > 0 %}
+                                        <br>
+                                        <small class="text-muted">
+                                            <i class="fas fa-edit me-1"></i>
+                                            {{ log.changes|length }} изменений
+                                        </small>
+                                    {% endif %}
+                                </div>
+                            {% endfor %}
+                        </div>
+                        <div class="text-center mt-2">
+                            <a href="{{ path('admin_audit_logs') }}?entity_class=MedicalRecord&entity_id={{ medical_record.id }}" 
+                               class="btn btn-sm btn-outline-warning">
+                                Полный журнал
+                            </a>
+                        </div>
+                    {% else %}
+                        <p class="text-muted mb-0">Нет записей об изменениях</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Стили для печати -->
+<style media="print">
+    .container-fluid {
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+    .row, .col-md-8, .col-md-4 {
+        display: block !important;
+        width: 100% !important;
+    }
+    .card-header, .btn, .col-md-4, nav, footer {
+        display: none !important;
+    }
+    .card {
+        border: none !important;
+        box-shadow: none !important;
+    }
+    .card-body {
+        padding: 0 !important;
+    }
+    h1, h5, h6 {
+        page-break-after: avoid;
+    }
+    .table {
+        page-break-inside: avoid;
+    }
+</style>
+{% endblock %}

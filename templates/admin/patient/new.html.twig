@@ -1,0 +1,239 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Добавить пациента - Клиника{% endblock %}
+
+{% block body %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pb-2 mb-3 border-bottom">
+    <h1 class="h2">
+        <i class="bi bi-person-plus"></i> Добавить пациента
+    </h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <a href="{{ path('admin_patient_index') }}" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Назад к списку
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Основная информация</h5>
+            </div>
+            <div class="card-body">
+                {{ form_start(form) }}
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        {{ form_row(form.firstName) }}
+                    </div>
+                    <div class="col-md-6">
+                        {{ form_row(form.lastName) }}
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        {{ form_row(form.birthDate) }}
+                    </div>
+                    <div class="col-md-6">
+                        {{ form_row(form.gender) }}
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        {{ form_row(form.phone) }}
+                    </div>
+                    <div class="col-md-6">
+                        {{ form_row(form.email) }}
+                    </div>
+                </div>
+                
+                {{ form_row(form.medicalNumber) }}
+                {{ form_row(form.address) }}
+                {{ form_row(form.allergies) }}
+                {{ form_row(form.chronicDiseases) }}
+                {{ form_row(form.notes) }}
+                {{ form_row(form.isActive) }}
+                
+                <div class="mt-4">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-circle"></i> Сохранить
+                    </button>
+                    <a href="{{ path('admin_patient_index') }}" class="btn btn-secondary">
+                        <i class="bi bi-x-circle"></i> Отмена
+                    </a>
+                </div>
+                
+                {{ form_end(form) }}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <!-- Подсказки -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h6 class="card-title mb-0">
+                    <i class="bi bi-info-circle"></i> Подсказки
+                </h6>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled mb-0">
+                    <li class="mb-2">
+                        <i class="bi bi-check text-success"></i>
+                        <small>Заполните все обязательные поля</small>
+                    </li>
+                    <li class="mb-2">
+                        <i class="bi bi-check text-success"></i>
+                        <small>Медицинский номер генерируется автоматически</small>
+                    </li>
+                    <li class="mb-2">
+                        <i class="bi bi-check text-success"></i>
+                        <small>Укажите актуальные контакты для связи</small>
+                    </li>
+                    <li>
+                        <i class="bi bi-check text-success"></i>
+                        <small>После сохнения можно создать прием</small>
+                    </li>
+                </ul>
+            </div>
+        </div>
+        
+        <!-- Быстрые действия -->
+        <div class="card">
+            <div class="card-header">
+                <h6 class="card-title mb-0">
+                    <i class="bi bi-lightning"></i> Быстрые действия
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{{ path('admin_patient_import') }}" class="btn btn-outline-info">
+                        <i class="bi bi-file-earmark-arrow-up"></i> Импорт из CSV
+                    </a>
+                    <button type="button" class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#templateModal">
+                        <i class="bi bi-download"></i> Шаблон для импорта
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно с шаблоном -->
+<div class="modal fade" id="templateModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Шаблон для импорта пациентов</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>Для импорта пациентов используйте CSV файл со следующими колонками:</p>
+                
+                <div class="table-responsive">
+                    <table class="table table-bordered">
+                        <thead>
+                            <tr>
+                                <th>Колонка</th>
+                                <th>Обязательно</th>
+                                <th>Пример</th>
+                                <th>Описание</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>first_name</td>
+                                <td><span class="badge bg-danger">Да</span></td>
+                                <td>Иван</td>
+                                <td>Имя пациента</td>
+                            </tr>
+                            <tr>
+                                <td>last_name</td>
+                                <td><span class="badge bg-danger">Да</span></td>
+                                <td>Иванов</td>
+                                <td>Фамилия пациента</td>
+                            </tr>
+                            <tr>
+                                <td>birth_date</td>
+                                <td><span class="badge bg-danger">Да</span></td>
+                                <td>1990-01-15</td>
+                                <td>Дата рождения (ГГГГ-ММ-ДД)</td>
+                            </tr>
+                            <tr>
+                                <td>gender</td>
+                                <td><span class="badge bg-danger">Да</span></td>
+                                <td>male</td>
+                                <td>Пол (male/female/other)</td>
+                            </tr>
+                            <tr>
+                                <td>phone</td>
+                                <td><span class="badge bg-danger">Да</span></td>
+                                <td>+79991234567</td>
+                                <td>Телефон в международном формате</td>
+                            </tr>
+                            <tr>
+                                <td>email</td>
+                                <td><span class="badge bg-warning">Нет</span></td>
+                                <td>ivanov@example.com</td>
+                                <td>Email адрес</td>
+                            </tr>
+                            <tr>
+                                <td>medical_number</td>
+                                <td><span class="badge bg-warning">Нет</span></td>
+                                <td>PAT-2401-ABC123</td>
+                                <td>Медицинский номер (генерируется автоматически)</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="alert alert-info mt-3">
+                    <h6><i class="bi bi-lightbulb"></i> Советы по импорту:</h6>
+                    <ul class="mb-0">
+                        <li>Используйте кодировку UTF-8</li>
+                        <li>Разделитель - точка с запятой (;)</li>
+                        <li>Первая строка должна содержать заголовки</li>
+                        <li>Даты должны быть в формате ГГГГ-ММ-ДД</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Закрыть</button>
+                <a href="#" class="btn btn-primary">Скачать шаблон</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+<script>
+    // Автогенерация медицинского номера
+    document.addEventListener('DOMContentLoaded', function() {
+        const medicalNumberField = document.getElementById('{{ form.medicalNumber.vars.id }}');
+        const generateBtn = document.createElement('button');
+        generateBtn.type = 'button';
+        generateBtn.className = 'btn btn-sm btn-outline-secondary mt-1';
+        generateBtn.innerHTML = '<i class="bi bi-arrow-clockwise"></i> Сгенерировать';
+        
+        generateBtn.addEventListener('click', function() {
+            const prefix = 'PAT';
+            const year = new Date().getFullYear().toString().slice(-2);
+            const month = (new Date().getMonth() + 1).toString().padStart(2, '0');
+            const random = Math.random().toString(36).substr(2, 6).toUpperCase();
+            
+            medicalNumberField.value = `${prefix}-${year}${month}-${random}`;
+        });
+        
+        medicalNumberField.parentNode.appendChild(generateBtn);
+        
+        // Автоматическая генерация при пустом поле
+        if (!medicalNumberField.value) {
+            generateBtn.click();
+        }
+    });
+</script>
+{% endblock %}

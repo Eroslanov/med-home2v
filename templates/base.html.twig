@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="ru">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>{% block title %}Система управления клиникой{% endblock %}</title>
+        
+        <!-- Bootstrap 5 CSS -->
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+        <!-- Bootstrap Icons -->
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+        <!-- Custom CSS -->
+        <style>
+            .sidebar {
+                min-height: 100vh;
+                background: linear-gradient(180deg, #2c3e50 0%, #3498db 100%);
+                color: white;
+            }
+            .sidebar .nav-link {
+                color: rgba(255, 255, 255, 0.8);
+                padding: 12px 20px;
+                margin: 2px 0;
+            }
+            .sidebar .nav-link:hover,
+            .sidebar .nav-link.active {
+                color: white;
+                background: rgba(255, 255, 255, 0.1);
+                border-left: 3px solid #3498db;
+            }
+            .sidebar .nav-link i {
+                width: 24px;
+                margin-right: 10px;
+            }
+            .navbar-brand {
+                font-weight: bold;
+                font-size: 1.5rem;
+            }
+            .card {
+                border: none;
+                box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+                margin-bottom: 20px;
+            }
+            .card-header {
+                background: #f8f9fa;
+                border-bottom: 1px solid #e9ecef;
+                font-weight: 600;
+            }
+            .stat-card {
+                border-radius: 10px;
+                padding: 20px;
+                color: white;
+                margin-bottom: 20px;
+            }
+            .stat-card i {
+                font-size: 2.5rem;
+                opacity: 0.9;
+            }
+            .stat-card.blue { background: linear-gradient(135deg, #3498db, #2980b9); }
+            .stat-card.green { background: linear-gradient(135deg, #2ecc71, #27ae60); }
+            .stat-card.orange { background: linear-gradient(135deg, #e67e22, #d35400); }
+            .stat-card.red { background: linear-gradient(135deg, #e74c3c, #c0392b); }
+            .table th {
+                border-top: none;
+                font-weight: 600;
+                color: #495057;
+            }
+            .table td {
+                vertical-align: middle;
+            }
+            .btn-primary {
+                background: #3498db;
+                border: none;
+            }
+            .btn-primary:hover {
+                background: #2980b9;
+            }
+            .flash-messages {
+                position: fixed;
+                top: 70px;
+                right: 20px;
+                z-index: 1000;
+                min-width: 300px;
+            }
+            .flash-message {
+                animation: slideIn 0.3s ease-out;
+            }
+            @keyframes slideIn {
+                from {
+                    transform: translateX(100%);
+                    opacity: 0;
+                }
+                to {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+            }
+            .content-wrapper {
+                background: #f8f9fa;
+                min-height: calc(100vh - 56px);
+            }
+        </style>
+        
+        {% block stylesheets %}{% endblock %}
+    </head>
+    <body>
+        <!-- Навигационная панель -->
+        <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+            <div class="container-fluid">
+                <a class="navbar-brand" href="{{ path('admin_dashboard') }}">
+                    <i class="bi bi-hospital"></i> Клиника
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <ul class="navbar-nav ms-auto">
+                        {% if app.user %}
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown">
+                                    <i class="bi bi-person-circle"></i> {{ app.user.firstName }} {{ app.user.lastName }}
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-end">
+                                    <li><a class="dropdown-item" href="#">
+                                        <i class="bi bi-person"></i> Профиль
+                                    </a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li><a class="dropdown-item" href="{{ path('app_logout') }}">
+                                        <i class="bi bi-box-arrow-right"></i> Выйти
+                                    </a></li>
+                                </ul>
+                            </li>
+                        {% else %}
+                            <li class="nav-item">
+                                <a class="nav-link" href="{{ path('app_login') }}">
+                                    <i class="bi bi-box-arrow-in-right"></i> Войти
+                                </a>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </div>
+            </div>
+        </nav>
+
+        <div class="container-fluid">
+            <div class="row">
+                <!-- Боковая панель -->
+                {% if app.user and is_granted('ROLE_ADMIN') %}
+                <nav class="col-md-3 col-lg-2 d-md-block sidebar collapse">
+                    <div class="position-sticky pt-3">
+                        <ul class="nav flex-column">
+                            <li class="nav-item">
+                                <a class="nav-link {{ app.request.get('_route') == 'admin_dashboard' ? 'active' }}" href="{{ path('admin_dashboard') }}">
+                                    <i class="bi bi-speedometer2"></i> Дашборд
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link {{ 'admin_patient' in app.request.get('_route') ? 'active' }}" href="{{ path('admin_patient_index') }}">
+                                    <i class="bi bi-person"></i> Пациенты
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link {{ 'admin_doctor' in app.request.get('_route') ? 'active' }}" href="{{ path('admin_doctor_index') }}">
+                                    <i class="bi bi-heart-pulse"></i> Врачи
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link {{ 'admin_appointment' in app.request.get('_route') ? 'active' }}" href="{{ path('admin_appointment_index') }}">
+                                    <i class="bi bi-calendar-check"></i> Приемы
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link {{ 'admin_medical_record' in app.request.get('_route') ? 'active' }}" href="{{ path('admin_medical_record_index') }}">
+                                    <i class="bi bi-file-medical"></i> Мед. записи
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="#">
+                                    <i class="bi bi-credit-card"></i> Счета
+                                </a>
+                            </li>
+                            <li class="nav-item mt-4">
+                                <h6 class="sidebar-heading px-3 text-uppercase text-muted">
+                                    Отчеты
+                                </h6>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="{{ path('admin_reports_appointments') }}">
+                                    <i class="bi bi-graph-up"></i> Статистика приемов
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="{{ path('admin_reports_patients') }}">
+                                    <i class="bi bi-people"></i> Статистика пациентов
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="{{ path('admin_reports_financial') }}">
+                                    <i class="bi bi-cash-stack"></i> Финансовые отчеты
+                                </a>
+                            </li>
+                            <li class="nav-item mt-4">
+                                <h6 class="sidebar-heading px-3 text-uppercase text-muted">
+                                    Администрирование
+                                </h6>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="{{ path('admin_activity') }}">
+                                    <i class="bi bi-activity"></i> Активность
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="{{ path('admin_settings') }}">
+                                    <i class="bi bi-gear"></i> Настройки
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </nav>
+                {% endif %}
+
+                <!-- Основное содержимое -->
+                <main class="{% if app.user and is_granted('ROLE_ADMIN') %}col-md-9 ms-sm-auto col-lg-10{% else %}col-12{% endif %} px-md-4 content-wrapper">
+                    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                        <h1 class="h2">{% block page_title %}Панель управления{% endblock %}</h1>
+                        <div class="btn-toolbar mb-2 mb-md-0">
+                            {% block page_actions %}{% endblock %}
+                        </div>
+                    </div>
+
+                    <!-- Flash сообщения -->
+                    <div class="flash-messages">
+                        {% for message in app.flashes('success') %}
+                            <div class="alert alert-success alert-dismissible fade show flash-message" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        {% endfor %}
+                        {% for message in app.flashes('error') %}
+                            <div class="alert alert-danger alert-dismissible fade show flash-message" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        {% endfor %}
+                        {% for message in app.flashes('warning') %}
+                            <div class="alert alert-warning alert-dismissible fade show flash-message" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        {% endfor %}
+                        {% for message in app.flashes('info') %}
+                            <div class="alert alert-info alert-dismissible fade show flash-message" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Контент страницы -->
+                    <div class="container-fluid">
+                        {% block body %}{% endblock %}
+                    </div>
+                </main>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer mt-auto py-3 bg-light">
+            <div class="container-fluid">
+                <div class="row">
+                    <div class="col-md-6">
+                        <span class="text-muted">Система управления клиникой &copy; {{ "now"|date("Y") }}</span>
+                    </div>
+                    <div class="col-md-6 text-end">
+                        <span class="text-muted">Версия 1.0.0</span>
+                    </div>
+                </div>
+            </div>
+        </footer>
+
+        <!-- Bootstrap 5 JS Bundle with Popper -->
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+        <!-- jQuery -->
+        <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+        
+        <!-- Custom JS -->
+        <script>
+            // Автоматическое скрытие flash сообщений через 5 секунд
+            $(document).ready(function() {
+                setTimeout(function() {
+                    $('.flash-message').alert('close');
+                }, 5000);
+            });
+
+            // Подтверждение удаления
+            $(document).on('click', '.confirm-delete', function(e) {
+                if (!confirm('Вы уверены, что хотите удалить эту запись?')) {
+                    e.preventDefault();
+                }
+            });
+
+            // Инициализация тултипов
+            $(function () {
+                $('[data-bs-toggle="tooltip"]').tooltip();
+            });
+        </script>
+        
+        {% block javascripts %}{% endblock %}
+    </body>
+</html>

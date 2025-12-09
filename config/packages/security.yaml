@@ -1,0 +1,71 @@
+security:
+    # https://symfony.com/doc/current/security.html#registering-the-user-hashing-passwords
+    password_hashers:
+        Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface: 'auto'
+        App\Entity\User:
+            algorithm: auto
+    
+    # https://symfony.com/doc/current/security.html#loading-the-user-the-user-provider
+    providers:
+        # Используем пользователя по email
+        app_user_provider:
+            entity:
+                class: App\Entity\User
+                property: email
+    
+    firewalls:
+        dev:
+            pattern: ^/(_(profiler|wdt)|css|images|js)/
+            security: false
+        
+        main:
+            lazy: true
+            provider: app_user_provider
+            
+            # Форма логина
+            form_login:
+                login_path: app_login
+                check_path: app_login
+                enable_csrf: true
+            
+            # JSON логин для API
+            json_login:
+                check_path: api_login
+                success_handler: lexik_jwt_authentication.handler.authentication_success
+                failure_handler: lexik_jwt_authentication.handler.authentication_failure
+            
+            logout:
+                path: app_logout
+                target: app_login
+            
+            remember_me:
+                secret: '%kernel.secret%'
+                lifetime: 604800 # 1 неделя
+                path: /
+            
+            # Switch user для администраторов
+            switch_user: { role: ROLE_ADMIN }
+    
+    # Иерархия ролей
+    role_hierarchy:
+        ROLE_ADMIN: [ROLE_DOCTOR, ROLE_NURSE, ROLE_REGISTRAR]
+        ROLE_DOCTOR: [ROLE_NURSE, ROLE_REGISTRAR]
+        ROLE_NURSE: [ROLE_REGISTRAR]
+        ROLE_REGISTRAR: []
+    
+    # Контроль доступа
+    access_control:
+        # Админка
+        - { path: ^/admin, roles: ROLE_ADMIN }
+        
+        # API требует аутентификации
+        - { path: ^/api, roles: IS_AUTHENTICATED_FULLY }
+        
+        # Статические файлы доступны всем
+        - { path: ^/css/, roles: PUBLIC_ACCESS }
+        - { path: ^/js/, roles: PUBLIC_ACCESS }
+        - { path: ^/images/, roles: PUBLIC_ACCESS }
+        
+        # Логин и регистрация доступны всем
+        - { path: ^/login, roles: PUBLIC_ACCESS }
+        - { path: ^/register, roles: PUBLIC_ACCESS }

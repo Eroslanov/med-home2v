@@ -1,0 +1,250 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Дашборд - Система управления клиникой{% endblock %}
+{% block page_title %}Дашборд{% endblock %}
+
+{% block body %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- Статистические карточки -->
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="stat-card blue">
+                <div class="row">
+                    <div class="col-8">
+                        <h5 class="mb-0">{{ stats.patients.total }}</h5>
+                        <p class="mb-0">Пациентов</p>
+                        <small>+{{ stats.patients.new_this_month }} за месяц</small>
+                    </div>
+                    <div class="col-4 text-end">
+                        <i class="bi bi-people-fill"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="stat-card green">
+                <div class="row">
+                    <div class="col-8">
+                        <h5 class="mb-0">{{ stats.doctors.total }}</h5>
+                        <p class="mb-0">Врачей</p>
+                        <small>{{ stats.doctors.specializations|length }} специализаций</small>
+                    </div>
+                    <div class="col-4 text-end">
+                        <i class="bi bi-heart-pulse"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="stat-card orange">
+                <div class="row">
+                    <div class="col-8">
+                        <h5 class="mb-0">{{ stats.appointments.stats_today.total|default(0) }}</h5>
+                        <p class="mb-0">Приемов сегодня</p>
+                        <small>{{ stats.appointments.stats_today.completed|default(0) }} завершено</small>
+                    </div>
+                    <div class="col-4 text-end">
+                        <i class="bi bi-calendar-check"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="stat-card red">
+                <div class="row">
+                    <div class="col-8">
+                        <h5 class="mb-0">{{ stats.financial.revenue_today|format_currency('RUB') }}</h5>
+                        <p class="mb-0">Выручка сегодня</p>
+                        <small>{{ stats.financial.pending_invoices }} неоплаченных счетов</small>
+                    </div>
+                    <div class="col-4 text-end">
+                        <i class="bi bi-cash-stack"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Ближайшие приемы -->
+        <div class="col-lg-6 mb-4">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Ближайшие приемы</h5>
+                    <a href="{{ path('admin_appointment_today') }}" class="btn btn-sm btn-primary">Все</a>
+                </div>
+                <div class="card-body">
+                    {% if stats.appointments.upcoming|length > 0 %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Время</th>
+                                        <th>Пациент</th>
+                                        <th>Врач</th>
+                                        <th>Статус</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for appointment in stats.appointments.upcoming|slice(0, 5) %}
+                                    <tr>
+                                        <td>{{ appointment.datetime|date('H:i') }}</td>
+                                        <td>{{ appointment.patient.fullName }}</td>
+                                        <td>{{ appointment.doctor.fullName }}</td>
+                                        <td>
+                                            <span class="badge bg-{{ appointment.status == 'scheduled' ? 'info' : 'warning' }}">
+                                                {{ appointment.status }}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <p class="text-muted">Нет запланированных приемов</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Статистика за сегодня -->
+        <div class="col-lg-6 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Статистика за {{ today|date('d.m.Y') }}</h5>
+                </div>
+                <div class="card-body">
+                    {% if stats.appointments.stats_today.total > 0 %}
+                        <div class="row text-center">
+                            <div class="col-4">
+                                <h3 class="text-info">{{ stats.appointments.stats_today.scheduled|default(0) }}</h3>
+                                <small class="text-muted">Запланировано</small>
+                            </div>
+                            <div class="col-4">
+                                <h3 class="text-success">{{ stats.appointments.stats_today.completed|default(0) }}</h3>
+                                <small class="text-muted">Завершено</small>
+                            </div>
+                            <div class="col-4">
+                                <h3 class="text-danger">{{ stats.appointments.stats_today.cancelled|default(0) + stats.appointments.stats_today.no_show|default(0) }}</h3>
+                                <small class="text-muted">Отменено/Не явились</small>
+                            </div>
+                        </div>
+                        <div class="mt-3">
+                            <div class="progress" style="height: 20px;">
+                                {% set completed_percentage = (stats.appointments.stats_today.completed / stats.appointments.stats_today.total * 100)|round %}
+                                <div class="progress-bar bg-success" style="width: {{ completed_percentage }}%">
+                                    {{ completed_percentage }}%
+                                </div>
+                            </div>
+                            <small class="text-muted">Процент завершенных приемов</small>
+                        </div>
+                    {% else %}
+                        <p class="text-muted">Нет приемов на сегодня</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Недавние пациенты -->
+        <div class="col-lg-6 mb-4">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Недавние пациенты</h5>
+                    <a href="{{ path('admin_patient_index') }}" class="btn btn-sm btn-primary">Все</a>
+                </div>
+                <div class="card-body">
+                    {% if stats.patients.total > 0 %}
+                        <div class="list-group">
+                            {% for patient in stats.patients.recent|default([])|slice(0, 5) %}
+                            <a href="{{ path('admin_patient_show', {id: patient.id}) }}" class="list-group-item list-group-item-action">
+                                <div class="d-flex w-100 justify-content-between">
+                                    <h6 class="mb-1">{{ patient.fullName }}</h6>
+                                    <small>{{ patient.createdAt|date('d.m.Y') }}</small>
+                                </div>
+                                <small class="text-muted">{{ patient.medicalNumber }}</small>
+                            </a>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-muted">Нет пациентов</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Активные врачи -->
+        <div class="col-lg-6 mb-4">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Активные врачи</h5>
+                    <a href="{{ path('admin_doctor_index') }}" class="btn btn-sm btn-primary">Все</a>
+                </div>
+                <div class="card-body">
+                    {% if stats.doctors.with_upcoming_appointments|length > 0 %}
+                        <div class="list-group">
+                            {% for doctor in stats.doctors.with_upcoming_appointments|slice(0, 5) %}
+                            <a href="{{ path('admin_doctor_show', {id: doctor.id}) }}" class="list-group-item list-group-item-action">
+                                <div class="d-flex w-100 justify-content-between">
+                                    <h6 class="mb-1">{{ doctor.fullName }}</h6>
+                                    <span class="badge bg-info">{{ doctor.specialization }}</span>
+                                </div>
+                                <small class="text-muted">
+                                    <i class="bi bi-calendar"></i> {{ doctor.appointmentCount|default(0) }} приемов
+                                </small>
+                            </a>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-muted">Нет активных врачей</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Быстрые действия -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Быстрые действия</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3 col-6 mb-3">
+                            <a href="{{ path('admin_patient_new') }}" class="btn btn-outline-primary w-100">
+                                <i class="bi bi-person-plus"></i><br>
+                                Новый пациент
+                            </a>
+                        </div>
+                        <div class="col-md-3 col-6 mb-3">
+                            <a href="{{ path('admin_appointment_new') }}" class="btn btn-outline-success w-100">
+                                <i class="bi bi-calendar-plus"></i><br>
+                                Новая запись
+                            </a>
+                        </div>
+                        <div class="col-md-3 col-6 mb-3">
+                            <a href="{{ path('admin_patient_import') }}" class="btn btn-outline-info w-100">
+                                <i class="bi bi-upload"></i><br>
+                                Импорт пациентов
+                            </a>
+                        </div>
+                        <div class="col-md-3 col-6 mb-3">
+                            <a href="{{ path('admin_reports_appointments') }}" class="btn btn-outline-warning w-100">
+                                <i class="bi bi-graph-up"></i><br>
+                                Отчеты
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

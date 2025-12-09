@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Новый счет на оплату</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f4;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #ffffff;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        .header {
+            background-color: #2ecc71;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            border-radius: 10px 10px 0 0;
+        }
+        .content {
+            padding: 30px;
+        }
+        .invoice-details {
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+        .invoice-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+        .invoice-table th,
+        .invoice-table td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #dee2e6;
+        }
+        .invoice-table th {
+            background-color: #f8f9fa;
+            font-weight: bold;
+        }
+        .total-row {
+            font-weight: bold;
+            font-size: 1.1em;
+            background-color: #e9ecef;
+        }
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+            font-size: 12px;
+            border-top: 1px solid #eee;
+        }
+        .button {
+            display: inline-block;
+            padding: 12px 24px;
+            background-color: #2ecc71;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            margin-top: 20px;
+        }
+        .payment-methods {
+            background-color: #e8f4f8;
+            border: 1px solid #b8e0f0;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .warning {
+            background-color: #fff3cd;
+            border: 1px solid #ffeaa7;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>{{ appName }}</h1>
+            <h2>Счет на оплату №{{ invoice.invoiceNumber }}</h2>
+        </div>
+        
+        <div class="content">
+            <p>Уважаемый(ая) {{ patient.firstName }} {{ patient.lastName }},</p>
+            
+            <p>Для вас выставлен новый счет на оплату медицинских услуг:</p>
+            
+            <div class="invoice-details">
+                <table class="invoice-table">
+                    <thead>
+                        <tr>
+                            <th>Описание</th>
+                            <th>Количество</th>
+                            <th>Цена</th>
+                            <th>Сумма</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in invoice.items %}
+                        <tr>
+                            <td>{{ item.description }}</td>
+                            <td>{{ item.quantity|default(1) }}</td>
+                            <td>{{ item.price|format_currency('RUB') }}</td>
+                            <td>{{ item.amount|format_currency('RUB') }}</td>
+                        </tr>
+                        {% endfor %}
+                        {% if invoice.taxAmount %}
+                        <tr>
+                            <td colspan="3" style="text-align: right;">Налог:</td>
+                            <td>{{ invoice.taxAmount|format_currency('RUB') }}</td>
+                        </tr>
+                        {% endif %}
+                        {% if invoice.discountAmount %}
+                        <tr>
+                            <td colspan="3" style="text-align: right;">Скидка:</td>
+                            <td>-{{ invoice.discountAmount|format_currency('RUB') }}</td>
+                        </tr>
+                        {% endif %}
+                        <tr class="total-row">
+                            <td colspan="3" style="text-align: right;">Итого к оплате:</td>
+                            <td>{{ invoice.totalAmount|format_currency('RUB') }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+                
+                <div class="detail-row">
+                    <strong>Дата выставления:</strong> {{ invoice.issueDate|date('d.m.Y') }}
+                </div>
+                <div class="detail-row">
+                    <strong>Срок оплаты:</strong> {{ invoice.dueDate|date('d.m.Y') }}
+                </div>
+                {% if invoice.description %}
+                <div class="detail-row">
+                    <strong>Комментарий:</strong> {{ invoice.description }}
+                </div>
+                {% endif %}
+            </div>
+            
+            <div class="payment-methods">
+                <strong>Способы оплаты:</strong>
+                <ul>
+                    <li>Банковской картой на сайте</li>
+                    <li>Наличными в кассе клиники</li>
+                    <li>Банковским переводом по реквизитам</li>
+                    <li>Через мобильное приложение банка</li>
+                </ul>
+            </div>
+            
+            <div class="warning">
+                <strong>Обратите внимание:</strong>
+                <p>Оплата счета подтверждает ваше согласие с оказанными услугами и их стоимостью.</p>
+            </div>
+            
+            <div style="text-align: center;">
+                <a href="{{ appUrl }}/invoices/{{ invoice.id }}/pay" class="button">Оплатить онлайн</a>
+            </div>
+            
+            <p style="margin-top: 30px;">
+                С уважением,<br>
+                Бухгалтерия {{ appName }}
+            </p>
+        </div>
+        
+        <div class="footer">
+            <p>Это письмо отправлено автоматически. Пожалуйста, не отвечайте на него.</p>
+            <p>© {{ "now"|date("Y") }} {{ appName }}. Все права защищены.</p>
+            <p>
+                Контактная информация для вопросов по оплате:<br>
+                Телефон: +7 (XXX) XXX-XX-XX<br>
+                Email: accounting@clinic-system.ru
+            </p>
+        </div>
+    </div>
+</body>
+</html>

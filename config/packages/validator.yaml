@@ -1,0 +1,7 @@
+framework:
+    validation:
+        email_validation_mode: html5
+        
+        # Автоматическое добавление аннотаций валидации из сущностей
+        auto_mapping:
+            App\Entity\: []

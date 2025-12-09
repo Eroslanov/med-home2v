@@ -1,0 +1,227 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Редактирование врача: {{ doctor.fullName }}{% endblock %}
+
+{% block body %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>
+            <i class="fas fa-edit me-2"></i>Редактирование врача: {{ doctor.fullName }}
+        </h1>
+        <div>
+            <a href="{{ path('admin_doctor_show', {'id': doctor.id}) }}" class="btn btn-outline-info me-2">
+                <i class="fas fa-eye me-2"></i>Просмотр
+            </a>
+            <a href="{{ path('admin_doctor_index') }}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-2"></i>Назад к списку
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-warning">
+                    <h5 class="mb-0">Редактирование информации</h5>
+                </div>
+                <div class="card-body">
+                    {{ form_start(form, {'attr': {'class': 'needs-validation', 'novalidate': 'novalidate'}}) }}
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            {{ form_label(form.firstName, 'Имя', {'label_attr': {'class': 'form-label fw-bold'}}) }}
+                            {{ form_widget(form.firstName, {'attr': {'class': 'form-control'}}) }}
+                            <div class="form-text">Текущее: {{ doctor.firstName }}</div>
+                        </div>
+                        <div class="col-md-6">
+                            {{ form_label(form.lastName, 'Фамилия', {'label_attr': {'class': 'form-label fw-bold'}}) }}
+                            {{ form_widget(form.lastName, {'attr': {'class': 'form-control'}}) }}
+                            <div class="form-text">Текущее: {{ doctor.lastName }}</div>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            {{ form_label(form.specialization, 'Специализация', {'label_attr': {'class': 'form-label fw-bold'}}) }}
+                            {{ form_widget(form.specialization, {'attr': {'class': 'form-control'}}) }}
+                            <div class="form-text">Текущее: {{ doctor.specialization }}</div>
+                        </div>
+                        <div class="col-md-6">
+                            {{ form_label(form.licenseNumber, 'Номер лицензии', {'label_attr': {'class': 'form-label fw-bold'}}) }}
+                            {{ form_widget(form.licenseNumber, {'attr': {'class': 'form-control'}}) }}
+                            <div class="form-text">Текущее: {{ doctor.licenseNumber|default('Не указана') }}</div>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            {{ form_label(form.phone, 'Телефон', {'label_attr': {'class': 'form-label fw-bold'}}) }}
+                            {{ form_widget(form.phone, {'attr': {'class': 'form-control'}}) }}
+                            <div class="form-text">Текущий: {{ doctor.phone|default('Не указан') }}</div>
+                        </div>
+                        <div class="col-md-6">
+                            {{ form_label(form.email, 'Email', {'label_attr': {'class': 'form-label fw-bold'}}) }}
+                            {{ form_widget(form.email, {'attr': {'class': 'form-control'}}) }}
+                            <div class="form-text">Текущий: {{ doctor.email }}</div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form_label(form.bio, 'Биография/Образование', {'label_attr': {'class': 'form-label fw-bold'}}) }}
+                        {{ form_widget(form.bio, {'attr': {'class': 'form-control', 'rows': 4}}) }}
+                        <div class="form-text">Текущая биография: {{ doctor.bio|slice(0, 100) }}...</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="form-check">
+                            {{ form_widget(form.isActive, {'attr': {'class': 'form-check-input'}}) }}
+                            {{ form_label(form.isActive, 'Активен (доступен для записи)', {'label_attr': {'class': 'form-check-label'}}) }}
+                        </div>
+                        <div class="form-text">Текущий статус: {{ doctor.isActive ? 'Активен' : 'Не активен' }}</div>
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fas fa-save me-2"></i>Сохранить изменения
+                        </button>
+                        <a href="{{ path('admin_doctor_show', {'id': doctor.id}) }}" class="btn btn-secondary btn-lg">
+                            <i class="fas fa-times me-2"></i>Отмена
+                        </a>
+                    </div>
+
+                    {{ form_end(form) }}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <!-- Информация о враче -->
+            <div class="card mb-3">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-info-circle me-2"></i>Информация о враче
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="text-center mb-3">
+                        <div class="rounded-circle bg-light d-inline-flex align-items-center justify-content-center" 
+                             style="width: 100px; height: 100px;">
+                            <i class="fas fa-user-md fa-2x text-primary"></i>
+                        </div>
+                        <h5 class="mt-3">{{ doctor.fullName }}</h5>
+                        <span class="badge bg-{{ doctor.isActive ? 'success' : 'danger' }}">
+                            {{ doctor.isActive ? 'Активен' : 'Не активен' }}
+                        </span>
+                    </div>
+
+                    <table class="table table-sm">
+                        <tr>
+                            <th>ID:</th>
+                            <td>#{{ doctor.id }}</td>
+                        </tr>
+                        <tr>
+                            <th>Создан:</th>
+                            <td>{{ doctor.createdAt|date('d.m.Y') }}</td>
+                        </tr>
+                        <tr>
+                            <th>Обновлен:</th>
+                            <td>{{ doctor.updatedAt|date('d.m.Y H:i') }}</td>
+                        </tr>
+                        <tr>
+                            <th>Всего приёмов:</th>
+                            <td>{{ doctor.appointments|length }}</td>
+                        </tr>
+                        <tr>
+                            <th>Мед. записей:</th>
+                            <td>{{ doctor.medicalRecords|length }}</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Действия -->
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">
+                        <i class="fas fa-cogs me-2"></i>Действия
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{{ path('admin_doctor_schedule', {'id': doctor.id}) }}" class="btn btn-outline-success">
+                            <i class="fas fa-calendar-alt me-2"></i>Редактировать расписание
+                        </a>
+                        
+                        <a href="{{ path('admin_appointment_new') }}?doctor={{ doctor.id }}" 
+                           class="btn btn-outline-primary">
+                            <i class="fas fa-calendar-plus me-2"></i>Записать на приём
+                        </a>
+                        
+                        <a href="{{ path('admin_doctor_stats', {'id': doctor.id}) }}" 
+                           class="btn btn-outline-info">
+                            <i class="fas fa-chart-bar me-2"></i>Статистика врача
+                        </a>
+                        
+                        <form method="post" action="{{ path('admin_doctor_delete', {'id': doctor.id}) }}" 
+                              class="d-inline" onsubmit="return confirm('Удалить врача? Все связанные приёмы будут отменены.');">
+                            <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ doctor.id) }}">
+                            <button type="submit" class="btn btn-outline-danger w-100">
+                                <i class="fas fa-trash me-2"></i>Удалить врача
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% block javascripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Валидация формы
+    const forms = document.querySelectorAll('.needs-validation');
+    Array.from(forms).forEach(form => {
+        form.addEventListener('submit', event => {
+            if (!form.checkValidity()) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            form.classList.add('was-validated');
+        }, false);
+    });
+
+    // Маска для телефона
+    const phoneInput = document.getElementById('{{ form.phone.vars.id }}');
+    if (phoneInput) {
+        phoneInput.addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            if (value.length > 0) {
+                if (!value.startsWith('7') && !value.startsWith('8')) {
+                    value = '7' + value;
+                }
+                if (value.startsWith('8')) {
+                    value = '7' + value.substring(1);
+                }
+                
+                let formatted = '+7 (';
+                if (value.length > 1) {
+                    formatted += value.substring(1, 4);
+                }
+                if (value.length >= 5) {
+                    formatted += ') ' + value.substring(4, 7);
+                }
+                if (value.length >= 8) {
+                    formatted += '-' + value.substring(7, 9);
+                }
+                if (value.length >= 10) {
+                    formatted += '-' + value.substring(9, 11);
+                }
+                
+                e.target.value = formatted;
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

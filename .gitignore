@@ -1,0 +1,70 @@
+###> symfony/framework-bundle ###
+/.env.local
+/.env.local.php
+/.env.*.local
+/public/bundles/
+/var/
+/vendor/
+###< symfony/framework-bundle ###
+
+###> symfony/phpunit-bridge ###
+.phpunit
+.phpunit.result.cache
+/phpunit.xml
+###< symfony/phpunit-bridge ###
+
+###> symfony/maker-bundle ###
+/phpserver/
+###< symfony/maker-bundle ###
+
+###> league/csv ###
+/composer.lock
+###< league/csv ###
+
+###> doctrine/doctrine-bundle ###
+/config/packages/doctrine.yaml
+###< doctrine/doctrine-bundle ###
+
+# Логи
+*.log
+log/
+
+# Файлы IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Временные файлы
+*.tmp
+*.temp
+
+# Файлы операционных систем
+.DS_Store
+Thumbs.db
+
+# Файлы окружения (кроме примеров)
+!.env.example
+
+# Файлы тестов
+/coverage/
+.phpunit.cache
+
+# Файлы сборки
+/node_modules/
+/webpack.config.js
+
+# Файлы сессий
+/sessions/
+
+# Файлы кэша
+*.cache
+
+# Файлы базы данных
+*.db
+*.sqlite
+*.sqlite3
+
+# Файлы загрузок
+/uploads/
+/temp/

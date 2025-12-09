@@ -1,0 +1,569 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Редактирование пациента{% endblock %}
+
+{% block body %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>
+            <i class="fas fa-user-edit me-2"></i>Редактирование пациента
+        </h1>
+        <div>
+            <a href="{{ path('admin_patient_index') }}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-2"></i>Назад
+            </a>
+            <button type="submit" form="patientForm" class="btn btn-primary">
+                <i class="fas fa-save me-2"></i>Сохранить
+            </button>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-user-circle me-2"></i>Основная информация
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {{ form_start(form, {
+                        'attr': {
+                            'id': 'patientForm',
+                            'class': 'needs-validation',
+                            'novalidate': 'novalidate'
+                        }
+                    }) }}
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            {{ form_label(form.firstName, 'Имя', {
+                                'label_attr': {'class': 'form-label'}
+                            }) }}
+                            {{ form_widget(form.firstName, {
+                                'attr': {
+                                    'class': 'form-control' ~ (form.firstName.vars.errors|length ? ' is-invalid' : ''),
+                                    'placeholder': 'Введите имя'
+                                }
+                            }) }}
+                            {% if form.firstName.vars.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form_errors(form.firstName) }}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            {{ form_label(form.lastName, 'Фамилия', {
+                                'label_attr': {'class': 'form-label'}
+                            }) }}
+                            {{ form_widget(form.lastName, {
+                                'attr': {
+                                    'class': 'form-control' ~ (form.lastName.vars.errors|length ? ' is-invalid' : ''),
+                                    'placeholder': 'Введите фамилию'
+                                }
+                            }) }}
+                            {% if form.lastName.vars.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form_errors(form.lastName) }}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            {{ form_label(form.birthDate, 'Дата рождения', {
+                                'label_attr': {'class': 'form-label'}
+                            }) }}
+                            {{ form_widget(form.birthDate, {
+                                'attr': {
+                                    'class': 'form-control' ~ (form.birthDate.vars.errors|length ? ' is-invalid' : ''),
+                                    'type': 'date'
+                                }
+                            }) }}
+                            {% if form.birthDate.vars.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form_errors(form.birthDate) }}
+                                </div>
+                            {% endif %}
+                            <div class="form-text">
+                                Возраст: <span id="ageDisplay">{{ patient.age }} лет</span>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4 mb-3">
+                            {{ form_label(form.gender, 'Пол', {
+                                'label_attr': {'class': 'form-label'}
+                            }) }}
+                            {{ form_widget(form.gender, {
+                                'attr': {
+                                    'class': 'form-select' ~ (form.gender.vars.errors|length ? ' is-invalid' : '')
+                                }
+                            }) }}
+                            {% if form.gender.vars.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form_errors(form.gender) }}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-4 mb-3">
+                            {{ form_label(form.medicalNumber, 'Медицинский номер', {
+                                'label_attr': {'class': 'form-label'}
+                            }) }}
+                            {{ form_widget(form.medicalNumber, {
+                                'attr': {
+                                    'class': 'form-control' ~ (form.medicalNumber.vars.errors|length ? ' is-invalid' : ''),
+                                    'placeholder': 'PAT-2401-ABC123'
+                                }
+                            }) }}
+                            {% if form.medicalNumber.vars.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form_errors(form.medicalNumber) }}
+                                </div>
+                            {% endif %}
+                            <div class="form-text">
+                                Уникальный идентификатор пациента
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            {{ form_label(form.phone, 'Телефон', {
+                                'label_attr': {'class': 'form-label'}
+                            }) }}
+                            {{ form_widget(form.phone, {
+                                'attr': {
+                                    'class': 'form-control' ~ (form.phone.vars.errors|length ? ' is-invalid' : ''),
+                                    'placeholder': '+7 (999) 123-45-67'
+                                }
+                            }) }}
+                            {% if form.phone.vars.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form_errors(form.phone) }}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            {{ form_label(form.email, 'Email', {
+                                'label_attr': {'class': 'form-label'}
+                            }) }}
+                            {{ form_widget(form.email, {
+                                'attr': {
+                                    'class': 'form-control' ~ (form.email.vars.errors|length ? ' is-invalid' : ''),
+                                    'placeholder': 'patient@example.com'
+                                }
+                            }) }}
+                            {% if form.email.vars.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form_errors(form.email) }}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form_label(form.address, 'Адрес', {
+                            'label_attr': {'class': 'form-label'}
+                        }) }}
+                        {{ form_widget(form.address, {
+                            'attr': {
+                                'class': 'form-control' ~ (form.address.vars.errors|length ? ' is-invalid' : ''),
+                                'rows': 2,
+                                'placeholder': 'Город, улица, дом, квартира'
+                            }
+                        }) }}
+                        {% if form.address.vars.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form_errors(form.address) }}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            {{ form_label(form.allergies, 'Аллергии', {
+                                'label_attr': {'class': 'form-label'}
+                            }) }}
+                            {{ form_widget(form.allergies, {
+                                'attr': {
+                                    'class': 'form-control' ~ (form.allergies.vars.errors|length ? ' is-invalid' : ''),
+                                    'rows': 3,
+                                    'placeholder': 'Пенициллин, арахис, пыльца...'
+                                }
+                            }) }}
+                            {% if form.allergies.vars.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form_errors(form.allergies) }}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            {{ form_label(form.chronicDiseases, 'Хронические заболевания', {
+                                'label_attr': {'class': 'form-label'}
+                            }) }}
+                            {{ form_widget(form.chronicDiseases, {
+                                'attr': {
+                                    'class': 'form-control' ~ (form.chronicDiseases.vars.errors|length ? ' is-invalid' : ''),
+                                    'rows': 3,
+                                    'placeholder': 'Гипертония, диабет, астма...'
+                                }
+                            }) }}
+                            {% if form.chronicDiseases.vars.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form_errors(form.chronicDiseases) }}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form_label(form.notes, 'Примечания', {
+                            'label_attr': {'class': 'form-label'}
+                        }) }}
+                        {{ form_widget(form.notes, {
+                            'attr': {
+                                'class': 'form-control' ~ (form.notes.vars.errors|length ? ' is-invalid' : ''),
+                                'rows': 4,
+                                'placeholder': 'Дополнительная информация о пациенте...'
+                            }
+                        }) }}
+                        {% if form.notes.vars.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form_errors(form.notes) }}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form_label(form.isActive, 'Статус', {
+                            'label_attr': {'class': 'form-label'}
+                        }) }}
+                        {{ form_widget(form.isActive, {
+                            'attr': {
+                                'class': 'form-select' ~ (form.isActive.vars.errors|length ? ' is-invalid' : '')
+                            }
+                        }) }}
+                        {% if form.isActive.vars.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form_errors(form.isActive) }}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    {{ form_end(form) }}
+                </div>
+            </div>
+
+            <!-- История изменений -->
+            {% if audit_logs|length > 0 %}
+                <div class="card mt-4">
+                    <div class="card-header bg-secondary text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-history me-2"></i>История изменений
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>Дата</th>
+                                        <th>Пользователь</th>
+                                        <th>Действие</th>
+                                        <th>Изменения</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for log in audit_logs %}
+                                        <tr>
+                                            <td>{{ log.createdAt|date('d.m.Y H:i') }}</td>
+                                            <td>
+                                                {% if log.userId %}
+                                                    <span class="badge bg-secondary">ID: {{ log.userId }}</span>
+                                                {% else %}
+                                                    <span class="text-muted">Система</span>
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                <span class="badge bg-{{ log.action == 'update' ? 'warning' : 'info' }}">
+                                                    {{ log.action == 'update' ? 'Изменение' : 'Создание' }}
+                                                </span>
+                                            </td>
+                                            <td>
+                                                {% if log.changes|length > 0 %}
+                                                    <button type="button" class="btn btn-sm btn-outline-info" 
+                                                            data-bs-toggle="collapse" 
+                                                            data-bs-target="#changes{{ log.id }}">
+                                                        Показать изменения ({{ log.changes|length }})
+                                                    </button>
+                                                    <div class="collapse mt-2" id="changes{{ log.id }}">
+                                                        <table class="table table-bordered table-sm">
+                                                            {% for change in log.changes %}
+                                                                <tr>
+                                                                    <td><strong>{{ change.field }}</strong></td>
+                                                                    <td class="text-danger">{{ change.old_value|default('(пусто)') }}</td>
+                                                                    <td class="text-success">{{ change.new_value|default('(пусто)') }}</td>
+                                                                </tr>
+                                                            {% endfor %}
+                                                        </table>
+                                                    </div>
+                                                {% else %}
+                                                    <span class="text-muted">Нет изменений</span>
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="col-md-4">
+            <!-- Быстрые действия -->
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-bolt me-2"></i>Быстрые действия
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2 mb-3">
+                        <a href="{{ path('admin_appointment_new', {'patient': patient.id}) }}" 
+                           class="btn btn-primary">
+                            <i class="fas fa-calendar-plus me-2"></i>Создать приём
+                        </a>
+                        <a href="{{ path('admin_medical_record_new', {'patient': patient.id}) }}" 
+                           class="btn btn-success">
+                            <i class="fas fa-file-medical me-2"></i>Добавить мед. запись
+                        </a>
+                        <a href="{{ path('admin_invoice_new', {'patient': patient.id}) }}" 
+                           class="btn btn-warning">
+                            <i class="fas fa-file-invoice me-2"></i>Выставить счёт
+                        </a>
+                    </div>
+
+                    <hr>
+
+                    <h6>Информация о пациенте:</h6>
+                    <ul class="list-unstyled">
+                        <li class="mb-2">
+                            <i class="fas fa-calendar-check me-2 text-primary"></i>
+                            Приёмов: 
+                            <span class="badge bg-primary">{{ appointment_count }}</span>
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-file-medical me-2 text-success"></i>
+                            Мед. записей: 
+                            <span class="badge bg-success">{{ medical_record_count }}</span>
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-file-invoice me-2 text-warning"></i>
+                            Счетов: 
+                            <span class="badge bg-warning">{{ invoice_count }}</span>
+                        </li>
+                        <li>
+                            <i class="fas fa-prescription me-2 text-info"></i>
+                            Назначений: 
+                            <span class="badge bg-info">{{ prescription_count }}</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Последний приём -->
+            {% if last_appointment %}
+                <div class="card mt-3">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-calendar-day me-2"></i>Последний приём
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <p class="mb-1">
+                            <strong>Дата:</strong> 
+                            {{ last_appointment.datetime|date('d.m.Y H:i') }}
+                        </p>
+                        <p class="mb-1">
+                            <strong>Врач:</strong> 
+                            {{ last_appointment.doctor.fullName }}
+                        </p>
+                        <p class="mb-1">
+                            <strong>Статус:</strong>
+                            {% set status_badge = {
+                                'scheduled': 'info',
+                                'completed': 'success',
+                                'cancelled': 'danger',
+                                'no_show': 'warning'
+                            } %}
+                            <span class="badge bg-{{ status_badge[last_appointment.status] }}">
+                                {{ last_appointment.status|trans }}
+                            </span>
+                        </p>
+                        {% if last_appointment.reason %}
+                            <p class="mb-0">
+                                <strong>Причина:</strong><br>
+                                {{ last_appointment.reason|slice(0, 100) }}
+                                {% if last_appointment.reason|length > 100 %}...{% endif %}
+                            </p>
+                        {% endif %}
+                        <div class="mt-2">
+                            <a href="{{ path('admin_appointment_show', {'id': last_appointment.id}) }}" 
+                               class="btn btn-sm btn-outline-success">
+                                Подробнее
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+
+            <!-- Предупреждения -->
+            {% if patient.allergies or patient.chronicDiseases %}
+                <div class="card mt-3 border-warning">
+                    <div class="card-header bg-warning text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-exclamation-triangle me-2"></i>Важная информация
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        {% if patient.allergies %}
+                            <h6>Аллергии:</h6>
+                            <p class="text-danger">{{ patient.allergies }}</p>
+                        {% endif %}
+                        
+                        {% if patient.chronicDiseases %}
+                            <h6>Хронические заболевания:</h6>
+                            <p>{{ patient.chronicDiseases }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endif %}
+
+            <!-- QR код для пациента -->
+            <div class="card mt-3">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-qrcode me-2"></i>QR код пациента
+                    </h5>
+                </div>
+                <div class="card-body text-center">
+                    <div id="qrcode" class="mb-2"></div>
+                    <p class="small text-muted">
+                        Отсканируйте для быстрого доступа к карте пациента
+                    </p>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" 
+                            onclick="downloadQRCode()">
+                        <i class="fas fa-download me-1"></i>Скачать QR код
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Расчет возраста при изменении даты рождения
+    const birthDateInput = document.getElementById('{{ form.birthDate.vars.id }}');
+    const ageDisplay = document.getElementById('ageDisplay');
+    
+    if (birthDateInput && ageDisplay) {
+        birthDateInput.addEventListener('change', function() {
+            const birthDate = new Date(this.value);
+            const today = new Date();
+            let age = today.getFullYear() - birthDate.getFullYear();
+            const monthDiff = today.getMonth() - birthDate.getMonth();
+            
+            if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+                age--;
+            }
+            
+            ageDisplay.textContent = age + ' лет';
+        });
+    }
+    
+    // Генерация QR кода
+    const qrContainer = document.getElementById('qrcode');
+    if (qrContainer) {
+        const patientData = {
+            id: {{ patient.id }},
+            name: '{{ patient.fullName|escape('js') }}',
+            medicalNumber: '{{ patient.medicalNumber|escape('js') }}',
+            url: window.location.origin + '{{ path('admin_patient_show', {'id': patient.id}) }}'
+        };
+        
+        const qrText = JSON.stringify(patientData);
+        QRCode.toCanvas(qrContainer, qrText, {
+            width: 150,
+            height: 150,
+            margin: 1,
+            color: {
+                dark: '#000000',
+                light: '#FFFFFF'
+            }
+        }, function(error) {
+            if (error) console.error('QR Code generation error:', error);
+        });
+    }
+    
+    // Валидация формы
+    const form = document.getElementById('patientForm');
+    if (form) {
+        form.addEventListener('submit', function(event) {
+            if (!form.checkValidity()) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            form.classList.add('was-validated');
+        }, false);
+    }
+});
+
+function downloadQRCode() {
+    const canvas = document.querySelector('#qrcode canvas');
+    if (canvas) {
+        const link = document.createElement('a');
+        link.download = 'patient-{{ patient.medicalNumber }}-qr.png';
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+    }
+}
+
+// Автоматическое форматирование телефона
+const phoneInput = document.getElementById('{{ form.phone.vars.id }}');
+if (phoneInput) {
+    phoneInput.addEventListener('input', function(e) {
+        let value = e.target.value.replace(/\D/g, '');
+        
+        if (value.length === 11 && (value.startsWith('7') || value.startsWith('8'))) {
+            value = '+7' + value.substring(1);
+        }
+        
+        if (value.length > 2) {
+            value = value.substring(0, 2) + ' (' + value.substring(2);
+        }
+        if (value.length > 7) {
+            value = value.substring(0, 7) + ') ' + value.substring(7);
+        }
+        if (value.length > 12) {
+            value = value.substring(0, 12) + '-' + value.substring(12);
+        }
+        if (value.length > 15) {
+            value = value.substring(0, 15) + '-' + value.substring(15);
+        }
+        
+        e.target.value = value.substring(0, 18);
+    });
+}
+</script>
+{% endblock %}

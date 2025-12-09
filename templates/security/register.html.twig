@@ -1,0 +1,154 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Регистрация{% endblock %}
+
+{% block body %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-user-plus me-2"></i>Регистрация
+                    </h4>
+                </div>
+                <div class="card-body">
+                    {{ form_start(registrationForm, {
+                        'attr': {
+                            'class': 'needs-validation',
+                            'novalidate': 'novalidate'
+                        }
+                    }) }}
+
+                    <div class="mb-3">
+                        {{ form_label(registrationForm.email, 'Email', {
+                            'label_attr': {'class': 'form-label'}
+                        }) }}
+                        {{ form_widget(registrationForm.email, {
+                            'attr': {
+                                'class': 'form-control',
+                                'placeholder': 'example@clinic.ru'
+                            }
+                        }) }}
+                        <div class="invalid-feedback">
+                            Пожалуйста, введите корректный email.
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            {{ form_label(registrationForm.firstName, 'Имя', {
+                                'label_attr': {'class': 'form-label'}
+                            }) }}
+                            {{ form_widget(registrationForm.firstName, {
+                                'attr': {
+                                    'class': 'form-control',
+                                    'placeholder': 'Иван'
+                                }
+                            }) }}
+                        </div>
+                        <div class="col-md-6">
+                            {{ form_label(registrationForm.lastName, 'Фамилия', {
+                                'label_attr': {'class': 'form-label'}
+                            }) }}
+                            {{ form_widget(registrationForm.lastName, {
+                                'attr': {
+                                    'class': 'form-control',
+                                    'placeholder': 'Иванов'
+                                }
+                            }) }}
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            {{ form_label(registrationForm.plainPassword.first, 'Пароль', {
+                                'label_attr': {'class': 'form-label'}
+                            }) }}
+                            {{ form_widget(registrationForm.plainPassword.first, {
+                                'attr': {
+                                    'class': 'form-control',
+                                    'placeholder': 'Минимум 6 символов'
+                                }
+                            }) }}
+                        </div>
+                        <div class="col-md-6">
+                            {{ form_label(registrationForm.plainPassword.second, 'Повторите пароль', {
+                                'label_attr': {'class': 'form-label'}
+                            }) }}
+                            {{ form_widget(registrationForm.plainPassword.second, {
+                                'attr': {
+                                    'class': 'form-control',
+                                    'placeholder': 'Повторите пароль'
+                                }
+                            }) }}
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form_label(registrationForm.phone, 'Телефон', {
+                            'label_attr': {'class': 'form-label'}
+                        }) }}
+                        {{ form_widget(registrationForm.phone, {
+                            'attr': {
+                                'class': 'form-control',
+                                'placeholder': '+7 (999) 123-45-67'
+                            }
+                        }) }}
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="form-check">
+                            {{ form_widget(registrationForm.agreeTerms, {
+                                'attr': {'class': 'form-check-input'}
+                            }) }}
+                            {{ form_label(registrationForm.agreeTerms, 'Я согласен с условиями использования', {
+                                'label_attr': {'class': 'form-check-label'}
+                            }) }}
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fas fa-user-plus me-2"></i>Зарегистрироваться
+                        </button>
+                    </div>
+
+                    {{ form_end(registrationForm) }}
+
+                    <hr class="my-4">
+
+                    <div class="text-center">
+                        <p class="mb-2">Уже есть аккаунт?</p>
+                        <a href="{{ path('app_login') }}" class="btn btn-outline-primary">
+                            <i class="fas fa-sign-in-alt me-2"></i>Войти
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+<script>
+// Валидация формы
+(function () {
+    'use strict'
+    
+    const forms = document.querySelectorAll('.needs-validation')
+    
+    Array.from(forms).forEach(form => {
+        form.addEventListener('submit', event => {
+            if (!form.checkValidity()) {
+                event.preventDefault()
+                event.stopPropagation()
+            }
+            
+            form.classList.add('was-validated')
+        }, false)
+    })
+})()
+</script>
+{% endblock %}

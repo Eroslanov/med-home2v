@@ -1,0 +1,15 @@
+twig:
+    default_path: '%kernel.project_dir%/templates'
+    
+    # Глобальные переменные для Twig
+    globals:
+        app_name: 'Система управления клиникой'
+        app_version: '1.0.0'
+    
+    # Настройки отладки
+    debug: '%kernel.debug%'
+    strict_variables: '%kernel.debug%'
+    
+    # Формы
+    form_themes:
+        - 'bootstrap_5_layout.html.twig'

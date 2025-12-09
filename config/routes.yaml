@@ -1,0 +1,36 @@
+# Главная страница
+homepage:
+    path: /
+    controller: App\Controller\Admin\DashboardController::index
+    defaults:
+        _locale: ru
+
+# Административная часть
+admin:
+    resource: '../src/Controller/Admin/'
+    type: annotation
+    prefix: /admin
+    name_prefix: admin_
+
+# API
+api:
+    resource: '../src/Controller/Api/'
+    type: annotation
+    prefix: /api
+    name_prefix: api_
+
+# Безопасность
+app_login:
+    path: /login
+    controller: App\Controller\SecurityController::login
+    
+app_logout:
+    path: /logout
+    controller: App\Controller\SecurityController::logout
+
+# Статические файлы
+static:
+    path: /static/{path}
+    controller: Symfony\Bundle\FrameworkBundle\Controller\TemplateController::templateAction
+    requirements:
+        path: .+\.(txt|html|css|js|png|jpg|jpeg|gif|ico|svg|woff|woff2|ttf|eot)$

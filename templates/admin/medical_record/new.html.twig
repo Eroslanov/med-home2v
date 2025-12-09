@@ -1,0 +1,201 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Создание медицинской записи{% endblock %}
+
+{% block body %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>
+            <i class="fas fa-file-medical me-2"></i>Создание медицинской записи
+        </h1>
+        <a href="{{ path('admin_medical_record_index') }}" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-2"></i>Назад к списку
+        </a>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Информация о записи</h5>
+                </div>
+                <div class="card-body">
+                    {{ form_start(form, {'attr': {'class': 'needs-validation', 'novalidate': 'novalidate'}}) }}
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            {{ form_label(form.patient, 'Пациент', {'label_attr': {'class': 'form-label fw-bold'}}) }}
+                            {{ form_widget(form.patient, {'attr': {'class': 'form-select'}}) }}
+                            {% if appointment %}
+                                <div class="form-text">Приём: {{ appointment.patient.fullName }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            {{ form_label(form.doctor, 'Врач', {'label_attr': {'class': 'form-label fw-bold'}}) }}
+                            {{ form_widget(form.doctor, {'attr': {'class': 'form-select'}}) }}
+                            {% if appointment %}
+                                <div class="form-text">Приём: {{ appointment.doctor.fullName }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            {{ form_label(form.recordType, 'Тип записи', {'label_attr': {'class': 'form-label fw-bold'}}) }}
+                            {{ form_widget(form.recordType, {'attr': {'class': 'form-select'}}) }}
+                        </div>
+                        <div class="col-md-6">
+                            {{ form_label(form.title, 'Заголовок', {'label_attr': {'class': 'form-label fw-bold'}}) }}
+                            {{ form_widget(form.title, {'attr': {'class': 'form-control', 'placeholder': 'Краткое описание'}}) }}
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form_label(form.description, 'Подробное описание', {'label_attr': {'class': 'form-label fw-bold'}}) }}
+                        {{ form_widget(form.description, {'attr': {'class': 'form-control', 'rows': 6, 'placeholder': 'Детальное описание состояния, диагноза, лечения и т.д.'}}) }}
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form_label(form.diagnosis, 'Диагноз', {'label_attr': {'class': 'form-label fw-bold'}}) }}
+                        {{ form_widget(form.diagnosis, {'attr': {'class': 'form-control', 'rows': 3, 'placeholder': 'Код и описание диагноза по МКБ-10'}}) }}
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form_label(form.treatment, 'Лечение/Рекомендации', {'label_attr': {'class': 'form-label fw-bold'}}) }}
+                        {{ form_widget(form.treatment, {'attr': {'class': 'form-control', 'rows': 4, 'placeholder': 'Назначенное лечение, процедуры, рекомендации'}}) }}
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form_label(form.notes, 'Примечания', {'label_attr': {'class': 'form-label fw-bold'}}) }}
+                        {{ form_widget(form.notes, {'attr': {'class': 'form-control', 'rows': 3, 'placeholder': 'Дополнительная информация'}}) }}
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="form-check">
+                            {{ form_widget(form.isConfidential, {'attr': {'class': 'form-check-input'}}) }}
+                            {{ form_label(form.isConfidential, 'Конфиденциальная запись (доступна только врачам)', {'label_attr': {'class': 'form-check-label'}}) }}
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fas fa-save me-2"></i>Сохранить запись
+                        </button>
+                        <a href="{{ path('admin_medical_record_index') }}" class="btn btn-secondary btn-lg">
+                            <i class="fas fa-times me-2"></i>Отмена
+                        </a>
+                    </div>
+
+                    {{ form_end(form) }}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <!-- История пациента -->
+            <div class="card mb-3">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-history me-2"></i>История пациента
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% set patient = form.patient.vars.data %}
+                    {% if patient %}
+                        <p>
+                            <strong>{{ patient.fullName }}</strong><br>
+                            <small class="text-muted">{{ patient.medicalNumber }}</small>
+                        </p>
+                        
+                        <div class="mb-3">
+                            <small class="text-muted">Последние записи:</small>
+                            {% set recentRecords = patient.medicalRecords|slice(0, 3) %}
+                            {% if recentRecords|length > 0 %}
+                                <div class="list-group list-group-flush mt-2">
+                                    {% for record in recentRecords %}
+                                        <div class="list-group-item py-2">
+                                            <small class="d-block">{{ record.createdAt|date('d.m.Y') }}</small>
+                                            <small class="text-muted">{{ record.recordType|trans }}: {{ record.title|slice(0, 30) }}...</small>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            {% else %}
+                                <p class="text-muted mb-0">Нет предыдущих записей</p>
+                            {% endif %}
+                        </div>
+                        
+                        <a href="{{ path('admin_patient_show', {'id': patient.id}) }}#records" 
+                           class="btn btn-sm btn-outline-info w-100">
+                            <i class="fas fa-external-link-alt me-1"></i>Вся история
+                        </a>
+                    {% else %}
+                        <p class="text-muted">Выберите пациента для просмотра истории</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Быстрые подсказки -->
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">
+                        <i class="fas fa-lightbulb me-2"></i>Подсказки
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-light mb-3">
+                        <h6 class="mb-2"><i class="fas fa-info-circle text-info me-2"></i>Типы записей:</h6>
+                        <ul class="mb-0 small">
+                            <li><strong>diagnosis</strong> - диагноз</li>
+                            <li><strong>procedure</strong> - процедура</li>
+                            <li><strong>note</strong> - заметка</li>
+                            <li><strong>lab_result</strong> - результат анализов</li>
+                            <li><strong>prescription</strong> - назначение</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="alert alert-light">
+                        <h6 class="mb-2"><i class="fas fa-shield-alt text-warning me-2"></i>Конфиденциальность:</h6>
+                        <p class="mb-0 small">
+                            Конфиденциальные записи доступны только врачам и администраторам. 
+                            Медсёстры и регистраторы не смогут их просматривать.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% block javascripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Валидация формы
+    const forms = document.querySelectorAll('.needs-validation');
+    Array.from(forms).forEach(form => {
+        form.addEventListener('submit', event => {
+            if (!form.checkValidity()) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            form.classList.add('was-validated');
+        }, false);
+    });
+
+    // Автозаполнение при выборе приёма
+    {% if appointment %}
+        const patientSelect = document.getElementById('{{ form.patient.vars.id }}');
+        const doctorSelect = document.getElementById('{{ form.doctor.vars.id }}');
+        
+        if (patientSelect) {
+            patientSelect.value = '{{ appointment.patient.id }}';
+            patientSelect.dispatchEvent(new Event('change'));
+        }
+        
+        if (doctorSelect) {
+            doctorSelect.value = '{{ appointment.doctor.id }}';
+            doctorSelect.dispatchEvent(new Event('change'));
+        }
+    {% endif %}
+});
+</script>
+{% endblock %}

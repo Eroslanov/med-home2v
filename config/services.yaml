@@ -1,0 +1,36 @@
+# Настройки по умолчанию для сервисов
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+        public: false
+    
+    # Автоматически регистрируем классы в директории src/ как сервисы
+    App\:
+        resource: '../src/'
+        exclude:
+            - '../src/DependencyInjection/'
+            - '../src/Entity/'
+            - '../src/Kernel.php'
+    
+    # Контроллеры должны быть публичными
+    App\Controller\:
+        resource: '../src/Controller/'
+        tags: ['controller.service_arguments']
+    
+    # Конфигурация канала аудита для Monolog
+    monolog.logger.audit:
+        parent: monolog.logger
+        calls:
+            - [pushHandler, ['@monolog.handler.audit']]
+    
+    monolog.handler.audit:
+        class: Monolog\Handler\StreamHandler
+        arguments:
+            - '%kernel.logs_dir%/audit.log'
+            - 'info'
+    
+    # Репозитории Doctrine
+    App\Repository\:
+        resource: '../src/Repository/'
+        tags: ['doctrine.repository_service']

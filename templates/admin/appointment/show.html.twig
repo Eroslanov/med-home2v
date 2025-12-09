@@ -1,0 +1,388 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Приём #{{ appointment.id }}{% endblock %}
+
+{% block body %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>
+            <i class="fas fa-calendar-check me-2"></i>Приём #{{ appointment.id }}
+        </h1>
+        <div>
+            <a href="{{ path('admin_appointment_edit', {'id': appointment.id}) }}" class="btn btn-warning me-2">
+                <i class="fas fa-edit me-2"></i>Редактировать
+            </a>
+            <a href="{{ path('admin_appointment_index') }}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-2"></i>Назад к списку
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Основная информация -->
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Детальная информация о приёме</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6 class="border-bottom pb-2 mb-3">
+                                <i class="fas fa-user-injured me-2"></i>Информация о пациенте
+                            </h6>
+                            <table class="table table-borderless">
+                                <tr>
+                                    <th width="40%">Пациент:</th>
+                                    <td>
+                                        <a href="{{ path('admin_patient_show', {'id': appointment.patient.id}) }}" 
+                                           class="text-decoration-none">
+                                            <strong>{{ appointment.patient.fullName }}</strong>
+                                        </a>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th>Возраст:</th>
+                                    <td>{{ appointment.patient.age }} лет</td>
+                                </tr>
+                                <tr>
+                                    <th>Телефон:</th>
+                                    <td>{{ appointment.patient.phone }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Email:</th>
+                                    <td>
+                                        {% if appointment.patient.email %}
+                                            {{ appointment.patient.email }}
+                                        {% else %}
+                                            <span class="text-muted">Не указан</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th>Мед. номер:</th>
+                                    <td><code>{{ appointment.patient.medicalNumber }}</code></td>
+                                </tr>
+                            </table>
+                        </div>
+
+                        <div class="col-md-6">
+                            <h6 class="border-bottom pb-2 mb-3">
+                                <i class="fas fa-user-md me-2"></i>Информация о враче
+                            </h6>
+                            <table class="table table-borderless">
+                                <tr>
+                                    <th width="40%">Врач:</th>
+                                    <td>
+                                        <a href="{{ path('admin_doctor_show', {'id': appointment.doctor.id}) }}" 
+                                           class="text-decoration-none">
+                                            <strong>{{ appointment.doctor.fullName }}</strong>
+                                        </a>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th>Специализация:</th>
+                                    <td>{{ appointment.doctor.specialization }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Телефон:</th>
+                                    <td>{{ appointment.doctor.phone|default('Не указан') }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Email:</th>
+                                    <td>{{ appointment.doctor.email }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Лицензия:</th>
+                                    <td>
+                                        {% if appointment.doctor.licenseNumber %}
+                                            <code>{{ appointment.doctor.licenseNumber }}</code>
+                                        {% else %}
+                                            <span class="text-muted">Не указана</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <!-- Информация о приёме -->
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6 class="border-bottom pb-2 mb-3">
+                                <i class="fas fa-calendar-alt me-2"></i>Детали приёма
+                            </h6>
+                            <table class="table table-borderless">
+                                <tr>
+                                    <th width="40%">Дата и время:</th>
+                                    <td>
+                                        {{ appointment.datetime|date('d.m.Y') }}
+                                        <br>
+                                        <small class="text-muted">{{ appointment.datetime|date('H:i') }}</small>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th>Статус:</th>
+                                    <td>
+                                        {% set status_badge = {
+                                            'scheduled': 'info',
+                                            'completed': 'success',
+                                            'cancelled': 'danger',
+                                            'no_show': 'warning'
+                                        } %}
+                                        <span class="badge bg-{{ status_badge[appointment.status] }} fs-6">
+                                            {{ appointment.status|trans }}
+                                        </span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th>Создан:</th>
+                                    <td>{{ appointment.createdAt|date('d.m.Y H:i') }}</td>
+                                </tr>
+                                <tr>
+                                    <th>До приёма:</th>
+                                    <td>
+                                        {% set diff = date(appointment.datetime).diff(date()) %}
+                                        {% if diff.invert == 0 %}
+                                            {% if diff.days > 0 %}
+                                                <span class="text-success">Через {{ diff.days }} дней</span>
+                                            {% elseif diff.h > 0 %}
+                                                <span class="text-success">Через {{ diff.h }} часов</span>
+                                            {% else %}
+                                                <span class="text-warning">Сегодня</span>
+                                            {% endif %}
+                                        {% else %}
+                                            <span class="text-muted">Прошел</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+
+                        <div class="col-md-6">
+                            <h6 class="border-bottom pb-2 mb-3">
+                                <i class="fas fa-sticky-note me-2"></i>Дополнительная информация
+                            </h6>
+                            {% if appointment.reason %}
+                                <div class="mb-3">
+                                    <strong>Причина визита:</strong>
+                                    <p class="mt-1">{{ appointment.reason }}</p>
+                                </div>
+                            {% endif %}
+
+                            {% if appointment.notes %}
+                                <div>
+                                    <strong>Примечания:</strong>
+                                    <p class="mt-1">{{ appointment.notes|nl2br }}</p>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Связанные медицинские записи -->
+                    {% if appointment.status == 'completed' %}
+                        <hr class="my-4">
+                        <div class="mb-3">
+                            <h6>
+                                <i class="fas fa-file-medical me-2"></i>Связанные медицинские записи
+                            </h6>
+                            {% set medicalRecords = appointment.patient.medicalRecords|filter(r => r.doctor == appointment.doctor) %}
+                            {% if medicalRecords|length > 0 %}
+                                <div class="table-responsive">
+                                    <table class="table table-sm">
+                                        <thead>
+                                            <tr>
+                                                <th>Дата</th>
+                                                <th>Тип</th>
+                                                <th>Описание</th>
+                                                <th>Действия</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for record in medicalRecords|slice(0, 5) %}
+                                                <tr>
+                                                    <td>{{ record.createdAt|date('d.m.Y') }}</td>
+                                                    <td>
+                                                        <span class="badge bg-info">{{ record.recordType|trans }}</span>
+                                                    </td>
+                                                    <td>{{ record.description|slice(0, 50) }}{% if record.description|length > 50 %}...{% endif %}</td>
+                                                    <td>
+                                                        <a href="{{ path('admin_medical_record_show', {'id': record.id}) }}" 
+                                                           class="btn btn-sm btn-outline-info">
+                                                            <i class="fas fa-eye"></i>
+                                                        </a>
+                                                    </td>
+                                                </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            {% else %}
+                                <div class="alert alert-info">
+                                    <i class="fas fa-info-circle me-2"></i>
+                                    Нет связанных медицинских записей для этого приёма
+                                    <a href="{{ path('admin_medical_record_new') }}?appointment={{ appointment.id }}" 
+                                       class="btn btn-sm btn-primary ms-3">
+                                        <i class="fas fa-plus me-1"></i>Создать запись
+                                    </a>
+                                </div>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Действия и статистика -->
+        <div class="col-md-4">
+            <!-- Действия -->
+            <div class="card mb-3">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">
+                        <i class="fas fa-cogs me-2"></i>Действия
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        {% if appointment.status == 'scheduled' %}
+                            <a href="{{ path('admin_appointment_mark_completed', {'id': appointment.id}) }}" 
+                               class="btn btn-success" 
+                               onclick="return confirm('Отметить приём как завершённый?')">
+                                <i class="fas fa-check me-2"></i>Завершить приём
+                            </a>
+                            
+                            <button type="button" class="btn btn-danger" data-bs-toggle="modal" 
+                                    data-bs-target="#cancelModal">
+                                <i class="fas fa-times me-2"></i>Отменить приём
+                            </button>
+                        {% endif %}
+
+                        {% if appointment.status == 'completed' %}
+                            <a href="{{ path('admin_medical_record_new') }}?appointment={{ appointment.id }}" 
+                               class="btn btn-primary">
+                                <i class="fas fa-file-medical me-2"></i>Создать мед. запись
+                            </a>
+                            
+                            <a href="{{ path('admin_prescription_new') }}?appointment={{ appointment.id }}" 
+                               class="btn btn-warning">
+                                <i class="fas fa-prescription me-2"></i>Выписать назначение
+                            </a>
+                        {% endif %}
+
+                        <a href="{{ path('admin_appointment_edit', {'id': appointment.id}) }}" 
+                           class="btn btn-outline-primary">
+                            <i class="fas fa-edit me-2"></i>Редактировать
+                        </a>
+
+                        <form method="post" action="{{ path('admin_appointment_delete', {'id': appointment.id}) }}" 
+                              class="d-inline" onsubmit="return confirm('Удалить приём?');">
+                            <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ appointment.id) }}">
+                            <button type="submit" class="btn btn-outline-danger w-100">
+                                <i class="fas fa-trash me-2"></i>Удалить приём
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- История приёмов пациента -->
+            <div class="card mb-3">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-history me-2"></i>История приёмов пациента
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% set patientAppointments = appointment.patient.appointments|filter(a => a.id != appointment.id)|sort((a, b) => b.datetime <=> a.datetime) %}
+                    {% if patientAppointments|length > 0 %}
+                        <div class="list-group list-group-flush">
+                            {% for app in patientAppointments|slice(0, 5) %}
+                                <a href="{{ path('admin_appointment_show', {'id': app.id}) }}" 
+                                   class="list-group-item list-group-item-action">
+                                    <div class="d-flex w-100 justify-content-between">
+                                        <small>{{ app.datetime|date('d.m.Y') }}</small>
+                                        <span class="badge bg-{{ app.status == 'completed' ? 'success' : 'info' }}">
+                                            {{ app.status|trans }}
+                                        </span>
+                                    </div>
+                                    <small class="text-muted">{{ app.doctor.fullName }}</small>
+                                </a>
+                            {% endfor %}
+                        </div>
+                        <div class="text-center mt-2">
+                            <a href="{{ path('admin_patient_show', {'id': appointment.patient.id}) }}#appointments" 
+                               class="btn btn-sm btn-outline-info">
+                                Вся история
+                            </a>
+                        </div>
+                    {% else %}
+                        <p class="text-muted mb-0">Нет других приёмов</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Информация о враче -->
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-user-md me-2"></i>Расписание врача
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <p class="mb-2">
+                        <strong>{{ appointment.doctor.fullName }}</strong>
+                        <br>
+                        <small class="text-muted">{{ appointment.doctor.specialization }}</small>
+                    </p>
+                    
+                    <div class="mb-3">
+                        <small class="text-muted">Рабочие часы:</small>
+                        <ul class="list-unstyled mb-0">
+                            {% for day, hours in appointment.doctor.schedule %}
+                                {% if hours %}
+                                    <li class="small">
+                                        {{ day|trans }}: {{ hours.start }} - {{ hours.end }}
+                                    </li>
+                                {% endif %}
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    
+                    <a href="{{ path('admin_doctor_show', {'id': appointment.doctor.id}) }}" 
+                       class="btn btn-sm btn-outline-success w-100">
+                        <i class="fas fa-external-link-alt me-1"></i>Профиль врача
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно отмены приёма -->
+<div class="modal fade" id="cancelModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Отмена приёма</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="post" action="{{ path('admin_appointment_cancel', {'id': appointment.id}) }}">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="cancel-reason" class="form-label">Причина отмены</label>
+                        <textarea class="form-control" id="cancel-reason" name="reason" rows="3" 
+                                  placeholder="Укажите причину отмены приёма..." required></textarea>
+                        <div class="form-text">Эта причина будет добавлена в примечания к приёму</div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                    <button type="submit" class="btn btn-danger">Подтвердить отмену</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
